@@ -255,26 +255,40 @@ export default function LandingPage({
           className="hidden sm:flex items-center gap-7 text-sm"
           style={{ color: "#a8bec9" }}
         >
-          <a href="#how-it-works" className="hover:text-white transition-colors">
+          <a
+            href="#how-it-works"
+            className="hover:text-white transition-colors text-inherit no-underline"
+            style={{ color: "inherit", textDecoration: "none" }}
+          >
             How it works
           </a>
-          <a href="#languages" className="hover:text-white transition-colors">
+          <a
+            href="#languages"
+            className="hover:text-white transition-colors text-inherit no-underline"
+            style={{ color: "inherit", textDecoration: "none" }}
+          >
             Languages
           </a>
-          <a href="#features" className="hover:text-white transition-colors">
+          <a
+            href="#features"
+            className="hover:text-white transition-colors text-inherit no-underline"
+            style={{ color: "inherit", textDecoration: "none" }}
+          >
             Free Features
           </a>
           <button
             type="button"
             onClick={() => onEnter({ tab: "generics" })}
-            className="hover:text-white transition-colors"
+            className="hover:text-white transition-colors text-inherit bg-transparent border-0 cursor-pointer p-0"
+            style={{ color: "inherit", background: "none", border: "none" }}
           >
             Jan Aushadhi
           </button>
           <button
             type="button"
             onClick={() => router.push("/history")}
-            className="hover:text-white transition-colors"
+            className="hover:text-white transition-colors text-inherit bg-transparent border-0 cursor-pointer p-0"
+            style={{ color: "inherit", background: "none", border: "none" }}
           >
             History
           </button>

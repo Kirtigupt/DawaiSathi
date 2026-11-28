@@ -63,7 +63,15 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans antialiased">
+      <body
+        className="font-sans antialiased"
+        style={{
+          backgroundColor: "#0d1c24",
+          color: "#f0f8ff",
+          margin: 0,
+          padding: 0,
+        }}
+      >
         <PostHogProvider>
           <AuthProvider>{children}</AuthProvider>
         </PostHogProvider>
