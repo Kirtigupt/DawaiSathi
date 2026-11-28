@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { isSupabaseConfigured } from "@/lib/supabase";
+import { getAuthCallbackUrl, isSupabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 
 interface AuthModalProps {
@@ -67,7 +67,7 @@ export default function AuthModal({ onClose, initialError = "" }: AuthModalProps
     timeoutRef.current = setTimeout(() => {
       setLoading(false);
       setError(
-        "Redirect to Google took too long or was blocked. Please try again or open http://localhost:3000 in Chrome or Edge."
+        "Redirect to Google took too long or was blocked. Please check your network and try again."
       );
     }, 12000);
 
@@ -81,7 +81,7 @@ export default function AuthModal({ onClose, initialError = "" }: AuthModalProps
       const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: getAuthCallbackUrl(),
           queryParams: {
             prompt: "select_account",
           },

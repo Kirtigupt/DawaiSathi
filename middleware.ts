@@ -17,7 +17,13 @@ export async function middleware(request: NextRequest) {
   // 2. If OAuth returns with an authorization code to root or another page instead of /auth/callback,
   // forward it directly to /auth/callback so code exchange happens cleanly.
   if (searchParams.has("code") && !pathname.startsWith("/auth/callback")) {
-    const callbackUrl = new URL("/auth/callback", request.url);
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const forwardedProto = request.headers.get("x-forwarded-proto") || "https";
+    const origin =
+      process.env.NODE_ENV === "production" && forwardedHost
+        ? `${forwardedProto}://${forwardedHost}`
+        : request.nextUrl.origin;
+    const callbackUrl = new URL("/auth/callback", origin);
     searchParams.forEach((val, key) => {
       callbackUrl.searchParams.set(key, val);
     });

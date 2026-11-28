@@ -11,7 +11,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dawaisathi.vercel.app"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://dawai-sathi.vercel.app"
+  ),
   title: "DawaiSathi — Understand Your Medicine In Your Language",
   description:
     "AI-powered medicine explanation in Hindi, Kannada, Tamil, Telugu, Malayalam and 7 more Indian languages. Free to try.",
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
     title: "DawaiSathi — दवाई साथी",
     description:
       "Understand your medicine in your language. Free AI explanation in 11 Indian languages.",
-    url: "https://dawaisathi.vercel.app",
+    url: process.env.NEXT_PUBLIC_SITE_URL || "https://dawai-sathi.vercel.app",
     siteName: "DawaiSathi",
     images: [
       {
