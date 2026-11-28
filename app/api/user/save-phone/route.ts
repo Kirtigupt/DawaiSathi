@@ -1,28 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import {
+  createAdminSupabaseClient,
+  createRequestSupabaseClient,
+} from "@/lib/supabase-server";
 
 export async function POST(request: NextRequest) {
   try {
     const { phone } = await request.json();
-    if (!phone) return NextResponse.json({ error: "Phone required" }, { status: 400 });
+    if (!phone || typeof phone !== "string") {
+      return NextResponse.json({ error: "Phone required" }, { status: 400 });
+    }
 
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} } }
-    );
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const supabase = createRequestSupabaseClient(request);
+    if (!supabase) {
+      return NextResponse.json(
+        { error: "Authentication not configured" },
+        { status: 503 }
+      );
+    }
 
-    const supabaseAdmin = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { cookies: { getAll: () => [], setAll: () => {} } }
-    );
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    await supabaseAdmin
+    const supabaseAdmin = createAdminSupabaseClient() ?? supabase;
+    const { error } = await supabaseAdmin
       .from("users")
-      .upsert({ id: user.id, phone, plan: "free", explanation_count: 0 }, { onConflict: "id" });
+      .upsert({ id: user.id, phone: phone.trim() }, { onConflict: "id" });
+
+    if (error) {
+      return NextResponse.json(
+        { error: "Failed to save phone number" },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({ ok: true });
   } catch {

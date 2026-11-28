@@ -1,8 +1,6 @@
 # DawaiSathi (दवाई साथी)
 
-**Medicine explanation tool for Indian patients — in their own language.**
-
-🌐 **Live:** [dawaisathi.vercel.app](https://dawaisathi.vercel.app)
+**Medicine explanation tool for Indian patients — in their own language, 100% free.**
 
 ---
 
@@ -12,19 +10,13 @@
 
 **Core features:**
 - **Type or photograph** — Enter a medicine name or snap a photo of any strip, bottle, or packaging
-- **AI-powered explanation** — Claude AI identifies the medicine and explains it clearly in under 10 seconds
+- **Prescription scanner** — Upload a printed or handwritten prescription to extract and explain up to 8 medicines
+- **Jan Aushadhi generic finder** — Automatically matches and lets you search 2,439 official PMBJP government generic medicines and MRPs
 - **11 Indian languages** — Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu
-- **Medicine Chat** — Ask follow-up questions in a conversational interface after getting an explanation
-- **Photo OCR** — Works even with tilted or blurry packaging photos
-- **History** — Signed-in users can revisit past explanations
-- **Google Sign In** — One-tap authentication via Supabase + Google OAuth
-
-**Pricing:**
-| Plan | Price | Includes |
-|---|---|---|
-| Free | ₹0 | 3 explanations, all languages, photo scan |
-| Pay as you go | ₹20 one-time | Unlimited explanations, chat, history |
-| Monthly | ₹99/month | Everything + priority processing |
+- **Medicine chat** — Ask follow-up questions in a conversational interface
+- **Nearby medical help** — Find nearby pharmacies, doctors, and Jan Aushadhi Kendras
+- **Free pharmacist consultation** — Request a free callback and live chat with a licensed pharmacist (`/pharmacist` portal)
+- **History** — Saved locally for guests and synced to Supabase for signed-in users (`/history`)
 
 ---
 
@@ -33,11 +25,9 @@
 | Layer | Tech |
 |---|---|
 | Frontend | Next.js 14 (App Router), Tailwind CSS |
-| AI | Anthropic Claude (`claude-sonnet-4-20250514`) |
-| Auth | Supabase Auth (Google OAuth) |
-| Database | Supabase (PostgreSQL) |
-| Payments | Razorpay |
-| Deploy | Vercel |
+| AI | Google Gemini (`gemini-2.5-flash`) + Sarvam AI (`sarvam-m` with Gemini fallback) |
+| Auth & DB | Supabase Auth (Google OAuth) & PostgreSQL |
+| Generic Data | PMBJP Jan Aushadhi catalog (2,439 products) |
 
 ---
 
@@ -49,70 +39,16 @@ npm install
 ```
 
 ### 2. Configure environment variables
-```bash
-cp .env.example .env.local
-# Fill in your credentials (see table below)
-```
+Copy `.env.example` to `.env.local` and fill in your credentials.
 
 ### 3. Set up Supabase database
-Run `supabase/schema.sql` in your [Supabase SQL Editor](https://app.supabase.com/project/_/sql).
-
-Enable **Google Auth** in Supabase: Authentication → Providers → Google → Enable.
+Run `supabase/fresh-schema.sql` in your Supabase SQL Editor and enable Google Auth if using cloud sign-in and pharmacist consultations.
 
 ### 4. Run locally
 ```bash
 npm run dev
 ```
 
-### 5. Deploy to Vercel
-```bash
-vercel --prod
-# Add all environment variables in the Vercel dashboard
-```
-
 ---
-
-## Environment Variables
-
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key |
-| `ANTHROPIC_API_KEY` | Claude API key (server-side only) |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Razorpay key ID |
-| `RAZORPAY_KEY_SECRET` | Razorpay secret (server-side only) |
-
----
-
-## Project Structure
-
-```
-app/
-  api/
-    explain/        # Medicine explanation + photo OCR (SSE streaming)
-    chat/           # Follow-up chat with context
-    payment/        # Razorpay order creation & verification
-    history/        # User explanation history
-  auth/callback/    # Google OAuth callback
-  page.tsx          # Main app entry (landing + app tool)
-components/
-  LandingPage.tsx   # Marketing landing page
-  AuthModal.tsx     # Google Sign In modal
-  ChatInterface.tsx # Follow-up chat UI
-  ExplanationCard.tsx
-  ImageUpload.tsx
-  PaywallModal.tsx
-lib/
-  supabase.ts       # Browser Supabase client
-  supabase-server.ts # Server Supabase client
-supabase/
-  schema.sql        # Database schema + triggers
-types/
-  index.ts          # Shared TypeScript types
-```
-
----
-
-
 
 > For information only — not medical advice. Always consult your doctor.

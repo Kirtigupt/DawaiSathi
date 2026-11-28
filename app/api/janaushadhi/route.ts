@@ -1,0 +1,25 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  JANAUSHADHI_TOTAL_COUNT,
+  searchJanaushadhi,
+} from "@/lib/janaushadhi";
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const query = searchParams.get("q") || "";
+  const rawLimit = parseInt(searchParams.get("limit") || "15", 10);
+  const limit = Number.isFinite(rawLimit)
+    ? Math.max(1, Math.min(rawLimit, 40))
+    : 15;
+
+  const matches = searchJanaushadhi(query, limit);
+
+  return NextResponse.json({
+    totalProducts: JANAUSHADHI_TOTAL_COUNT,
+    query,
+    results: matches.map((m) => ({
+      ...m.product,
+      score: Number(m.score.toFixed(3)),
+    })),
+  });
+}

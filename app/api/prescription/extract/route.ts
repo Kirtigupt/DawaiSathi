@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { geminiPost } from "@/lib/ai";
+import { extractResponseText, geminiPost, hasGoogleApiKey } from "@/lib/ai";
 
 export async function POST(request: NextRequest) {
-  if (!process.env.GOOGLE_API_KEY) {
-    return NextResponse.json({ error: "API not configured" }, { status: 503 });
+  if (!hasGoogleApiKey()) {
+    return NextResponse.json(
+      { error: "Gemini API not configured. Please add GOOGLE_API_KEY." },
+      { status: 503 }
+    );
   }
 
-  const body = await request.json();
+  let body: { image_base64?: string; image_media_type?: string };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
   const { image_base64, image_media_type } = body;
 
   if (!image_base64) {
@@ -15,7 +24,10 @@ export async function POST(request: NextRequest) {
 
   // ~10MB in base64
   if (image_base64.length > 13_500_000) {
-    return NextResponse.json({ error: "Image too large. Maximum size is 10MB." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Image too large. Maximum size is 10MB." },
+      { status: 400 }
+    );
   }
 
   const mimeType = image_media_type || "image/jpeg";
@@ -38,14 +50,16 @@ Rules:
 
   try {
     const res = await geminiPost({
-      contents: [{
-        parts: [
-          { inlineData: { mimeType, data: image_base64 } },
-          { text: prompt },
-        ],
-      }],
+      contents: [
+        {
+          parts: [
+            { inlineData: { mimeType, data: image_base64 } },
+            { text: prompt },
+          ],
+        },
+      ],
       generationConfig: {
-        maxOutputTokens: 400,
+        maxOutputTokens: 800,
         temperature: 0,
         thinkingConfig: { thinkingBudget: 0 },
       },
@@ -53,17 +67,31 @@ Rules:
 
     if (!res.ok) throw new Error(`Gemini failed: ${res.status}`);
     const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+    const text = extractResponseText(data);
 
     const cleaned = text.replace(/```json|```/g, "").trim();
-    const parsed = JSON.parse(cleaned);
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error("Could not parse medicine list from prescription");
+    }
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    const rawMeds: string[] = Array.isArray(parsed.medicines)
+      ? parsed.medicines
+      : [];
+    const uniqueMeds = Array.from(
+      new Set(
+        rawMeds
+          .map((m) => (typeof m === "string" ? m.trim() : ""))
+          .filter(Boolean)
+      )
+    ).slice(0, 8);
 
     return NextResponse.json({
-      medicines: (Array.isArray(parsed.medicines) ? parsed.medicines : []).slice(0, 8),
-      handwritten: !!parsed.handwritten,
+      medicines: uniqueMeds,
+      handwritten: Boolean(parsed.handwritten),
     });
   } catch (error) {
-
     console.error("Prescription extract error:", error);
     return NextResponse.json(
       { error: "Failed to read prescription. Please try again." },

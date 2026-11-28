@@ -61,9 +61,9 @@ create policy "Pharmacists can view relevant requests"
     exists (
       select 1 from public.profiles p
       where p.id = auth.uid()
-        and p.role = 'pharmacist'
+        and p.role in ('pharmacist', 'admin')
         and (
-          (status = 'pending' and language = any(p.languages))
+          (status = 'pending' and lower(language) = any(select lower(l) from unnest(p.languages) as l))
           or pharmacist_id = auth.uid()
         )
     )

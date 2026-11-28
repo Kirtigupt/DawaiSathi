@@ -1,27 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Language } from "@/types";
+import {
+  LANGUAGE_NAMES,
+  geminiChat,
+  hasGoogleApiKey,
+  normalizeLanguage,
+} from "@/lib/ai";
 
-const LANGUAGE_NAMES: Record<Language, string> = {
-  hindi: "Hindi",
-  english: "English",
-  bengali: "Bengali",
-  gujarati: "Gujarati",
-  kannada: "Kannada",
-  malayalam: "Malayalam",
-  marathi: "Marathi",
-  odia: "Odia",
-  punjabi: "Punjabi",
-  tamil: "Tamil",
-  telugu: "Telugu",
-};
-
-function buildSystemPrompt(language: Language): string {
+function buildSystemPrompt(language: Language, medicineName?: string): string {
   const lang = LANGUAGE_NAMES[language];
-  return `You are a friendly and knowledgeable medicine assistant for Indian patients. Your job is to help patients understand their medicines in simple, everyday language.
+  const medLine = medicineName
+    ? `\nThe patient is asking about: ${medicineName}.`
+    : "";
+  return `You are a friendly and knowledgeable medicine assistant for Indian patients. Your job is to help patients understand their medicines in simple, everyday language.${medLine}
 
 You MUST:
 - Answer ONLY medicine-related questions (dosage, side effects, drug interactions, storage, alternatives, what a medicine treats, when to take it, precautions).
-- Respond entirely in ${lang}. Every word of your response must be in ${lang} — do not mix languages.
+- Respond entirely in ${lang}. Every word of your response must be in ${lang} — do not mix languages (medicine/drug names may remain in English).
 - Give clear, helpful answers of 3–5 sentences. Be warm and easy for a non-medical person to understand.
 - If a medicine name appears in the conversation, use it as context for follow-up questions.
 
@@ -35,55 +30,90 @@ If asked an unrelated question, politely refuse in ${lang} and redirect to medic
 
 export async function POST(request: NextRequest) {
   const SARVAM_API_KEY = process.env.SARVAM_API_KEY;
+  const hasGemini = hasGoogleApiKey();
 
-  if (!SARVAM_API_KEY) {
+  if (!SARVAM_API_KEY && !hasGemini) {
     return NextResponse.json(
-      { error: "Chat not configured. Please add SARVAM_API_KEY to your environment." },
+      {
+        error:
+          "Chat not configured. Please add SARVAM_API_KEY or GOOGLE_API_KEY to your environment.",
+      },
       { status: 503 }
     );
   }
 
-  let body: { messages: { role: string; content: string }[]; language: Language };
+  let body: {
+    messages: { role: string; content: string }[];
+    language?: Language;
+    medicineName?: string;
+  };
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body" },
+      { status: 400 }
+    );
   }
 
-  const { messages, language = "english" } = body;
+  const { messages, language: rawLanguage, medicineName } = body;
+  const language = normalizeLanguage(rawLanguage);
 
   if (!messages || !Array.isArray(messages) || messages.length === 0) {
-    return NextResponse.json({ error: "messages array is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "messages array is required" },
+      { status: 400 }
+    );
   }
 
-  // Sarvam requires the first non-system message to be from the user.
-  // Any leading assistant messages (e.g. the initial explanation) are folded
-  // into the system prompt as context so they don't break the API.
   const firstUserIdx = messages.findIndex((m) => m.role === "user");
   if (firstUserIdx === -1) {
-    return NextResponse.json({ error: "No user message found" }, { status: 400 });
+    return NextResponse.json(
+      { error: "No user message found" },
+      { status: 400 }
+    );
   }
 
   const contextMessages = messages.slice(0, firstUserIdx);
   const conversationMessages = messages.slice(firstUserIdx);
 
-  let systemContent = buildSystemPrompt(language);
+  let systemContent = buildSystemPrompt(language, medicineName);
   if (contextMessages.length > 0) {
     systemContent +=
       "\n\nThe patient has already been given this medicine explanation — use it as context for their follow-up questions:\n\n" +
       contextMessages.map((m) => m.content).join("\n\n");
   }
 
-  const systemMessage = { role: "system", content: systemContent };
-  const fullMessages = [systemMessage, ...conversationMessages];
-
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (chunk: string) => controller.enqueue(encoder.encode(chunk));
+      const send = (chunk: object) =>
+        controller.enqueue(
+          encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`)
+        );
+
+      const runGeminiFallback = async () => {
+        const reply = await geminiChat(conversationMessages, systemContent);
+        if (!reply) {
+          send({ type: "error", error: "Could not generate a response." });
+          return;
+        }
+        send({ type: "text", text: reply });
+        send({ type: "done" });
+      };
 
       try {
+        if (!SARVAM_API_KEY) {
+          await runGeminiFallback();
+          return;
+        }
+
+        const fullMessages = [
+          { role: "system", content: systemContent },
+          ...conversationMessages,
+        ];
+
         const res = await fetch("https://api.sarvam.ai/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -100,16 +130,22 @@ export async function POST(request: NextRequest) {
 
         if (!res.ok) {
           const errText = await res.text();
-          send(`data: ${JSON.stringify({ type: "error", error: `Sarvam API error: ${res.status}` })}\n\n`);
           console.error("Sarvam API error:", res.status, errText);
-          controller.close();
+          if (hasGemini) {
+            await runGeminiFallback();
+            return;
+          }
+          send({ type: "error", error: `Sarvam API error: ${res.status}` });
           return;
         }
 
         const reader = res.body?.getReader();
         if (!reader) {
-          send(`data: ${JSON.stringify({ type: "error", error: "No response stream" })}\n\n`);
-          controller.close();
+          if (hasGemini) {
+            await runGeminiFallback();
+            return;
+          }
+          send({ type: "error", error: "No response stream" });
           return;
         }
 
@@ -127,7 +163,6 @@ export async function POST(request: NextRequest) {
             if (thinkAccum.length >= 7) {
               if (thinkAccum.startsWith("<think>")) {
                 thinkState = "inside";
-                // fall through to check if </think> already in same chunk
               } else {
                 thinkState = "after";
                 const out = thinkAccum;
@@ -135,13 +170,12 @@ export async function POST(request: NextRequest) {
                 return out;
               }
             } else if (!"<think>".startsWith(thinkAccum)) {
-              // partial prefix can't become <think>, emit immediately
               thinkState = "after";
               const out = thinkAccum;
               thinkAccum = "";
               return out;
             } else {
-              return ""; // still accumulating, could be <think>
+              return "";
             }
           }
           if (thinkState === "inside") {
@@ -174,10 +208,7 @@ export async function POST(request: NextRequest) {
               const raw = json.choices?.[0]?.delta?.content;
               if (raw) {
                 const text = processThink(raw);
-                if (text) send(`data: ${JSON.stringify({ type: "text", text })}\n\n`);
-              }
-              if (json.choices?.[0]?.finish_reason === "stop") {
-                send(`data: ${JSON.stringify({ type: "done" })}\n\n`);
+                if (text) send({ type: "text", text });
               }
             } catch {
               // skip malformed chunk
@@ -185,10 +216,16 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        send(`data: ${JSON.stringify({ type: "done" })}\n\n`);
+        // Flush any buffered prefix that turned out not to be a <think> tag
+        if (thinkState === "before" && thinkAccum) {
+          send({ type: "text", text: thinkAccum });
+          thinkAccum = "";
+        }
+
+        send({ type: "done" });
       } catch (err) {
         const message = err instanceof Error ? err.message : "Network error";
-        send(`data: ${JSON.stringify({ type: "error", error: message })}\n\n`);
+        send({ type: "error", error: message });
       } finally {
         controller.close();
       }

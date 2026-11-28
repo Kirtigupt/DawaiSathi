@@ -11,36 +11,24 @@ export type Language =
   | "tamil"
   | "telugu";
 
-export type Plan = "free" | "paid" | "subscription";
-
 export interface UserProfile {
   id: string;
+  email?: string;
   phone?: string;
   name?: string;
   avatar_url?: string;
-  plan: Plan;
+  role?: "patient" | "pharmacist" | "admin";
   explanation_count: number;
-  subscription_end?: string;
   created_at: string;
 }
 
 export interface Explanation {
   id: string;
-  user_id: string;
+  user_id?: string;
   medicine_name: string;
   language: string;
   explanation_text: string;
-  created_at: string;
-}
-
-export interface Payment {
-  id: string;
-  user_id: string;
-  razorpay_order_id: string;
-  razorpay_payment_id?: string;
-  amount: number;
-  payment_type: "one_time" | "subscription";
-  status: "pending" | "completed" | "failed";
+  generic_name?: string | null;
   created_at: string;
 }
 
@@ -55,15 +43,30 @@ export interface ExplainResponse {
   explanation: string;
   medicine_name: string;
   usage_count: number;
-  plan: Plan;
 }
 
-export interface PaymentOrder {
-  order_id: string;
-  amount: number;
-  currency: string;
-  key_id: string;
-  payment_type: "one_time" | "subscription";
+export interface CallbackRequestItem {
+  id: string;
+  patient_id: string;
+  patient_phone: string | null;
+  medicine_name: string;
+  language: string;
+  explanation: string | null;
+  notes?: string | null;
+  status: "pending" | "accepted" | "completed" | "cancelled";
+  pharmacist_id: string | null;
+  created_at: string;
+  accepted_at: string | null;
+  called_at: string | null;
+}
+
+export interface PharmacistChatMessage {
+  id: string;
+  callback_request_id: string;
+  sender_id: string;
+  sender_role: "patient" | "pharmacist";
+  message: string;
+  created_at: string;
 }
 
 export const LANGUAGE_LABELS: Record<Language, string> = {
@@ -80,6 +83,16 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
   telugu: "తెలుగు",
 };
 
-export const FREE_TIER_LIMIT = 3;
-export const ONE_TIME_PRICE = 2000; // ₹20 in paise
-export const SUBSCRIPTION_PRICE = 9900; // ₹99 in paise
+export const LANGUAGE_ENGLISH_NAMES: Record<Language, string> = {
+  hindi: "Hindi",
+  english: "English",
+  bengali: "Bengali",
+  gujarati: "Gujarati",
+  kannada: "Kannada",
+  malayalam: "Malayalam",
+  marathi: "Marathi",
+  odia: "Odia",
+  punjabi: "Punjabi",
+  tamil: "Tamil",
+  telugu: "Telugu",
+};

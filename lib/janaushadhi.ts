@@ -8,15 +8,7 @@
 //
 // Data source: data/janaushadhi-products.json — 2439 rows extracted from the
 // official PMBJP product list PDF (Sr. No. / Drug Code / Generic Name / Unit
-// Size / MRP). Extraction notes: ~99% of rows parsed cleanly; a small number
-// of non-medicine SKUs (bandages, diapers, branded nutrition products with
-// multi-line unit descriptions) may have minor unit_size noise — this does
-// not affect generic_name quality for standard "<Drug> <Strength> Tablets/
-// Capsules/Injection" entries, which is what OCR matching needs.
-//
-// This does NOT identify a medicine from a photo — that's a separate OCR
-// step (see lib/ai.ts). This only answers "does the extracted text correspond
-// to a Jan Aushadhi generic, and if so, which one" — matching, not vision.
+// Size / MRP).
 
 import products from "@/data/janaushadhi-products.json";
 
@@ -35,12 +27,8 @@ export interface JanaushadhiMatch {
 
 const DATA = products as JanaushadhiProduct[];
 
-// Words that carry no identifying signal for matching purposes — dosage
-// forms, pharmacopoeia markers, and generic packaging boilerplate. Strength
-// values (100mg, 0.5% w/w, ...) are deliberately NOT stripped: two products
-// that share a drug name but differ in strength are different SKUs, and
-// collapsing them would make the match confidently wrong instead of just
-// approximate.
+export const JANAUSHADHI_TOTAL_COUNT = DATA.length;
+
 const STOPWORDS = new Set([
   "ip", "bp", "usp", "tablets", "tablet", "capsules", "capsule", "injection",
   "syrup", "suspension", "oral", "eye", "ear", "drops", "drop", "cream",
@@ -52,9 +40,7 @@ function normalize(input: string): string {
   return input
     .toLowerCase()
     .replace(/[()%.,\/]/g, " ")
-    // "500mg" and "500 mg" must tokenize identically — OCR output and this
-    // dataset are inconsistent about the space, and that inconsistency was
-    // otherwise enough to rank combination drugs above an exact plain match.
+    // "500mg" and "500 mg" must tokenize identically
     .replace(/(\d)([a-z])/g, "$1 $2")
     .replace(/\s+/g, " ")
     .trim();
@@ -66,8 +52,6 @@ function tokenize(input: string): string[] {
     .filter((t) => t.length > 0 && !STOPWORDS.has(t));
 }
 
-// Classic edit distance — fine at this string length (few dozen chars) and
-// this corpus size (2439 rows); no need for a trie/BK-tree at this scale.
 function levenshtein(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
@@ -80,9 +64,9 @@ function levenshtein(a: string, b: string): number {
     for (let j = 1; j <= n; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       curr[j] = Math.min(
-        prev[j] + 1, // deletion
-        curr[j - 1] + 1, // insertion
-        prev[j - 1] + cost // substitution
+        prev[j] + 1,
+        curr[j - 1] + 1,
+        prev[j - 1] + cost
       );
     }
     prev = curr;
@@ -96,9 +80,6 @@ function similarity(a: string, b: string): number {
   return 1 - levenshtein(a, b) / maxLen;
 }
 
-// Token-set Jaccard overlap — catches word-order differences and partial
-// name matches ("Paracetamol 500mg" vs "Paracetamol Tablets IP 500 mg")
-// that raw edit distance scores poorly.
 function tokenOverlap(aTokens: string[], bTokens: string[]): number {
   if (aTokens.length === 0 || bTokens.length === 0) return 0;
   const setA = new Set(aTokens);
@@ -119,30 +100,23 @@ const NORMALIZED_CACHE: { tokens: string[]; normalized: string }[] = DATA.map((p
 /**
  * Find the best Jan Aushadhi generic matches for an OCR-extracted or
  * user-typed medicine name/description.
- *
- * @param query   Raw text to match — e.g. "Paracetamol 500mg" or a fuller
- *                OCR string like "Crocin 500mg Tablet".
- * @param topN    Max number of candidates to return (default 3).
- * @param minScore Minimum combined score [0,1] to include (default 0.35 —
- *                deliberately permissive; the caller decides what's a
- *                confident-enough match to surface to a user).
  */
 export function matchJanaushadhi(
   query: string,
   topN = 3,
   minScore = 0.35
 ): JanaushadhiMatch[] {
-  const queryTokens = tokenize(query);
   const queryNormalized = normalize(query);
+  if (!queryNormalized) return [];
+
+  const queryTokens = tokenize(query);
 
   const scored = DATA.map((product, i) => {
     const { tokens, normalized } = NORMALIZED_CACHE[i];
     const overlap = tokenOverlap(queryTokens, tokens);
     const editSim = similarity(queryNormalized, normalized);
-    // Weighted toward token overlap: it's robust to strength/pack-size
-    // differences and word reordering, which is the dominant source of
-    // variance between OCR text and the official generic-name phrasing.
-    const score = overlap * 0.7 + editSim * 0.3;
+    const containsBoost = normalized.includes(queryNormalized) ? 0.15 : 0;
+    const score = Math.min(1, overlap * 0.7 + editSim * 0.3 + containsBoost);
     return { product, score };
   });
 
@@ -150,4 +124,44 @@ export function matchJanaushadhi(
     .filter((m) => m.score >= minScore)
     .sort((a, b) => b.score - a.score)
     .slice(0, topN);
+}
+
+/**
+ * Search Jan Aushadhi products for the interactive generic lookup directory.
+ * Prioritizes direct substring/prefix matches, then falls back to fuzzy matching.
+ */
+export function searchJanaushadhi(
+  query: string,
+  limit = 15
+): JanaushadhiMatch[] {
+  const qNorm = normalize(query);
+  if (!qNorm) {
+    return DATA.slice(0, limit).map((product) => ({ product, score: 1 }));
+  }
+
+  const qTokens = tokenize(query);
+  const direct: JanaushadhiMatch[] = [];
+
+  for (let i = 0; i < DATA.length; i++) {
+    const product = DATA[i];
+    const { tokens, normalized } = NORMALIZED_CACHE[i];
+    const startsWith = normalized.startsWith(qNorm);
+    const includes = normalized.includes(qNorm);
+    if (startsWith || includes) {
+      const overlap = tokenOverlap(qTokens, tokens);
+      const score = startsWith ? 0.95 + overlap * 0.05 : 0.8 + overlap * 0.15;
+      direct.push({ product, score });
+    }
+  }
+
+  if (direct.length >= limit) {
+    return direct.sort((a, b) => b.score - a.score).slice(0, limit);
+  }
+
+  const seen = new Set(direct.map((d) => d.product.sr_no));
+  const fuzzy = matchJanaushadhi(query, limit * 2, 0.25).filter(
+    (m) => !seen.has(m.product.sr_no)
+  );
+
+  return [...direct.sort((a, b) => b.score - a.score), ...fuzzy].slice(0, limit);
 }

@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import {
+  buildExplainPrompt,
+  extractGenericName,
+  normalizeLanguage,
+} from "../lib/ai";
+import {
+  JANAUSHADHI_TOTAL_COUNT,
+  matchJanaushadhi,
+  searchJanaushadhi,
+} from "../lib/janaushadhi";
+
+console.log("Running unit tests for lib/ai.ts and lib/janaushadhi.ts...");
+
+// 1. normalizeLanguage
+assert.equal(normalizeLanguage("HINDI"), "hindi");
+assert.equal(normalizeLanguage("Tamil"), "tamil");
+assert.equal(normalizeLanguage("unknown_lang"), "english");
+assert.equal(normalizeLanguage(undefined), "english");
+
+// 2. buildExplainPrompt
+const prompt = buildExplainPrompt("Dolo 650");
+assert.ok(prompt.includes("Medicine: Dolo 650"));
+assert.ok(prompt.includes("GENERIC:"));
+
+// 3. extractGenericName
+const sampleRaw = `GENERIC: Paracetamol
+
+**What is this medicine?**
+Used for fever and mild pain.`;
+const parsed = extractGenericName(sampleRaw);
+assert.equal(parsed.genericName, "Paracetamol");
+assert.ok(parsed.explanation.startsWith("**What is this medicine?**"));
+assert.equal(parsed.explanation.includes("GENERIC:"), false);
+
+const unknownRaw = "GENERIC: UNKNOWN\r\n\r\n**What is this medicine?**\r\nSample.";
+const parsedUnknown = extractGenericName(unknownRaw);
+assert.equal(parsedUnknown.genericName, null);
+assert.ok(parsedUnknown.explanation.startsWith("**What is this medicine?**"));
+
+const noHeaderRaw = "**What is this medicine?**\nPlain explanation.";
+const parsedNoHeader = extractGenericName(noHeaderRaw);
+assert.equal(parsedNoHeader.genericName, null);
+assert.equal(parsedNoHeader.explanation, noHeaderRaw);
+
+// 4. matchJanaushadhi & searchJanaushadhi
+assert.equal(JANAUSHADHI_TOTAL_COUNT, 2439);
+assert.deepEqual(matchJanaushadhi("   "), []);
+
+const paracetamolMatches = matchJanaushadhi("Paracetamol 500mg", 3, 0.35);
+assert.ok(paracetamolMatches.length > 0, "Should match Paracetamol");
+assert.ok(
+  paracetamolMatches[0].product.generic_name.toLowerCase().includes("paracetamol")
+);
+
+const searchDefault = searchJanaushadhi("", 10);
+assert.equal(searchDefault.length, 10);
+
+const searchMetformin = searchJanaushadhi("Metformin", 5);
+assert.ok(searchMetformin.length > 0);
+assert.ok(
+  searchMetformin.every((m) =>
+    m.product.generic_name.toLowerCase().includes("metformin")
+  )
+);
+
+console.log("✓ All unit tests passed!");

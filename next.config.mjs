@@ -5,9 +5,6 @@ const nextConfig = {
   images: {
     remotePatterns: [],
   },
-  experimental: {
-    serverComponentsExternalPackages: ["razorpay"],
-  },
 };
 
 // Safe with no Sentry account configured: without SENTRY_ORG/SENTRY_PROJECT/
