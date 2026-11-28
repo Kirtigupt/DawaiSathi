@@ -10,7 +10,7 @@ export async function GET() {
   return NextResponse.json({
     status: "ok",
     app: "DawaiSathi",
-    paymentsEnabled: false,
+    freeAccess: true,
     capabilities: {
       aiExplain: hasGoogleApiKey(),
       aiChat: Boolean(process.env.SARVAM_API_KEY) || hasGoogleApiKey(),

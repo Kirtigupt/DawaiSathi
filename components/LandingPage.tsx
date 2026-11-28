@@ -137,8 +137,8 @@ const FEATURES = [
     desc: "Ask follow-up questions about food timing, side effects, and precautions in your own language.",
   },
   {
-    title: "Free Pharmacist Consultation",
-    desc: "Request a free callback and live chat with a licensed pharmacist, plus find nearby medical stores.",
+    title: "Free Pharmacist Request",
+    desc: "Request a free pharmacist callback or chat when pharmacists are online, plus locate nearby medical stores.",
   },
 ];
 
@@ -262,7 +262,7 @@ export default function LandingPage({
             Languages
           </a>
           <a href="#features" className="hover:text-white transition-colors">
-            Features
+            Free Features
           </a>
           <button
             type="button"
@@ -691,7 +691,7 @@ export default function LandingPage({
               in 3 steps
             </h2>
             <p style={{ color: "#a8bec9" }}>
-              Works for everyone. No medical knowledge or payment needed.
+              Works for everyone. No medical knowledge required — completely free.
             </p>
           </div>
 
@@ -822,21 +822,74 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* FEATURES */}
+      {/* FREE FEATURES */}
       <section
         id="features"
         className="py-24 px-6"
         style={{ background: "#0e2030" }}
       >
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16" data-reveal>
-            <SectionLabel>Why DawaiSathi</SectionLabel>
+          <div className="text-center mb-12" data-reveal>
+            <SectionLabel>Free Features</SectionLabel>
             <h2
               className="font-bold"
               style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)" }}
             >
-              Everything your family needs — free
+              Completely free for every Indian family
             </h2>
+            <p
+              className="mt-3 text-sm sm:text-base max-w-2xl mx-auto"
+              style={{ color: "#a8bec9" }}
+            >
+              Every AI medicine assistance tool on DawaiSathi is 100% free with
+              unlimited explanations — no subscriptions, no paywalls, and no
+              signup required to try.
+            </p>
+          </div>
+
+          <div
+            data-reveal
+            className="rounded-2xl p-6 sm:p-8 mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(251,226,167,0.08) 0%, rgba(18,36,46,0.95) 65%)",
+              border: "1px solid rgba(251,226,167,0.22)",
+            }}
+          >
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">
+                ₹0 · 100% Free Access
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold mb-2">
+                All AI medicine tools &amp; pharmacist request workflow included
+              </h3>
+              <p className="text-sm max-w-2xl" style={{ color: "#a8bec9" }}>
+                Use unlimited medicine explanations, photo &amp; prescription
+                scanning, follow-up AI chat, and generic comparisons without
+                paying or creating an account. Sign in optionally to sync cloud
+                history or submit a free pharmacist request when pharmacists are
+                online.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm shrink-0">
+              {[
+                "Unlimited medicine explanations",
+                "All 11 Indian languages",
+                "Prescription & strip photo OCR",
+                "AI follow-up medicine chat",
+                "No signup needed to try",
+                "Free pharmacist request flow",
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="flex items-center gap-2"
+                  style={{ color: "#f0f8ff" }}
+                >
+                  <span style={{ color: "#4ade80" }}>✓</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -853,9 +906,12 @@ export default function LandingPage({
                   border: "1px solid rgba(255,255,255,0.07)",
                 }}
               >
-                <h3 className="font-bold text-base mb-2 text-accent">
-                  {f.title}
-                </h3>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h3 className="font-bold text-base text-accent">{f.title}</h3>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/20">
+                    Free
+                  </span>
+                </div>
                 <p
                   className="text-sm leading-relaxed"
                   style={{ color: "#a8bec9" }}

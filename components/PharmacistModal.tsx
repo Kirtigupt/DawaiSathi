@@ -44,7 +44,45 @@ export default function PharmacistModal({
   const [messages, setMessages] = useState<PharmacistChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [sendingChat, setSendingChat] = useState(false);
+  const [availability, setAvailability] = useState<{
+    loading: boolean;
+    configured: boolean;
+    pharmacistAvailable: boolean;
+    availableCount: number;
+  }>({
+    loading: true,
+    configured: false,
+    pharmacistAvailable: false,
+    availableCount: 0,
+  });
   const chatBottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/pharmacist/request?check=availability", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data) {
+          setAvailability({
+            loading: false,
+            configured: Boolean(data.configured),
+            pharmacistAvailable: Boolean(data.pharmacistAvailable),
+            availableCount: Number(data.availableCount) || 0,
+          });
+        } else {
+          setAvailability((prev) => ({ ...prev, loading: false }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAvailability((prev) => ({ ...prev, loading: false }));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const loadRequests = useCallback(async () => {
     if (!user) return;
@@ -157,7 +195,9 @@ export default function PharmacistModal({
         return;
       }
       setSuccessMsg(
-        "Callback requested! A licensed pharmacist will review your query shortly."
+        data.pharmacistAvailable
+          ? "Callback requested! An available pharmacist will review your query shortly."
+          : "Request saved! No pharmacist is currently online right now, so your request has been queued for review when a pharmacist comes online."
       );
       if (data.request) {
         setRequests((prev) => [data.request, ...prev]);
@@ -307,14 +347,26 @@ export default function PharmacistModal({
                 <span className="text-base">📞</span>
                 <div>
                   <p className="text-text-primary font-medium">
-                    Free pharmacist callback &amp; chat
+                    Free pharmacist callback &amp; chat request
                   </p>
                   <p className="text-muted text-xs">
-                    A licensed pharmacist reviews your medicine explanation and connects with you
+                    {availability.loading
+                      ? "Checking whether a pharmacist is currently online…"
+                      : !availability.configured
+                      ? "Pharmacist callback service is not configured in this environment."
+                      : availability.pharmacistAvailable
+                      ? `${availability.availableCount} pharmacist${availability.availableCount === 1 ? "" : "s"} currently online to review free requests.`
+                      : "No pharmacist is currently online right now. You can still submit a free request for review or use Nearby Medical Help."}
                   </p>
                 </div>
               </div>
             </div>
+
+            {!availability.loading && !availability.configured && (
+              <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-xs text-amber-200">
+                Pharmacist callbacks are unavailable until Supabase pharmacist staffing is configured. All AI medicine features and Nearby Medical Help work right away for free.
+              </div>
+            )}
 
             {user ? (
               <div>
@@ -348,7 +400,7 @@ export default function PharmacistModal({
             <button
               type="button"
               onClick={handleSubmitRequest}
-              disabled={submitting}
+              disabled={submitting || (!availability.loading && !availability.configured)}
               className="w-full rounded-xl py-3 font-bold text-sm transition-all active:scale-[0.99] disabled:opacity-50"
               style={{ background: "#fbe2a7", color: "#0d1c24" }}
             >

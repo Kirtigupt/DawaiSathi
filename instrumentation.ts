@@ -12,7 +12,7 @@ export async function register() {
 
 // Reports uncaught errors that escape a Route Handler / Server Component
 // without going through an explicit try/catch — a safety net alongside the
-// Sentry.captureException(...) calls already in the payment and explain
+// Sentry.captureException(...) calls already in the explain
 // routes' catch blocks (those bypass this because they're caught, not
 // thrown further).
 export const onRequestError = Sentry.captureRequestError;

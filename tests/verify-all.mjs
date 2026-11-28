@@ -80,7 +80,8 @@ async function testLiveServer() {
     assert.equal(healthRes.status, 200);
     const health = await healthRes.json();
     assert.equal(health.status, "ok");
-    assert.equal(health.paymentsEnabled, false);
+    assert.equal(health.freeAccess, true);
+    assert.equal(health.paymentsEnabled, undefined);
     assert.equal(health.capabilities.janaushadhiProducts, 2439);
     console.log("   ✓ GET /api/health");
 
@@ -90,9 +91,9 @@ async function testLiveServer() {
       assert.equal(res.status, 200, `Expected 200 for ${route}, got ${res.status}`);
       const html = await res.text();
       assert.ok(html.includes("DawaiSathi"), `${route} should render DawaiSathi`);
-      assert.equal(/razorpay/i.test(html), false, `${route} must not mention Razorpay`);
+      assert.equal(/razorpay|₹50|₹20|₹99/i.test(html), false, `${route} must not mention Razorpay or paid pricing`);
     }
-    console.log("   ✓ All pages return 200 without redirects or Razorpay references");
+    console.log("   ✓ All pages return 200 without redirects or Razorpay/pricing references");
 
     // Jan Aushadhi API
     const janRes = await fetch(`${baseUrl}/api/janaushadhi?q=Paracetamol&limit=5`);
@@ -149,6 +150,11 @@ async function testLiveServer() {
 
     const pharmReqRes = await fetch(`${baseUrl}/api/pharmacist/request`);
     assert.ok([200, 401].includes(pharmReqRes.status));
+    const pharmAvailRes = await fetch(`${baseUrl}/api/pharmacist/request?check=availability`);
+    assert.equal(pharmAvailRes.status, 200);
+    const pharmAvail = await pharmAvailRes.json();
+    assert.equal(typeof pharmAvail.configured, "boolean");
+    assert.equal(typeof pharmAvail.pharmacistAvailable, "boolean");
     console.log("   ✓ User profile, history, and pharmacist routes behave cleanly");
 
     // Removed payment routes must 404

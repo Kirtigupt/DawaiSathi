@@ -3,13 +3,57 @@ import { normalizeLanguage } from "@/lib/ai";
 import {
   createAdminSupabaseClient,
   createRequestSupabaseClient,
+  isSupabaseConfigured,
 } from "@/lib/supabase-server";
+
+async function getPharmacistAvailability(): Promise<{
+  configured: boolean;
+  pharmacistAvailable: boolean;
+  availableCount: number;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { configured: false, pharmacistAvailable: false, availableCount: 0 };
+  }
+  const admin = createAdminSupabaseClient();
+  if (!admin) {
+    return { configured: true, pharmacistAvailable: false, availableCount: 0 };
+  }
+
+  try {
+    const { count, error } = await admin
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .in("role", ["pharmacist", "admin"])
+      .eq("is_available", true);
+
+    if (error) {
+      return { configured: true, pharmacistAvailable: false, availableCount: 0 };
+    }
+
+    const availableCount = count ?? 0;
+    return {
+      configured: true,
+      pharmacistAvailable: availableCount > 0,
+      availableCount,
+    };
+  } catch {
+    return { configured: true, pharmacistAvailable: false, availableCount: 0 };
+  }
+}
 
 export async function GET(request: NextRequest) {
   try {
+    const availability = await getPharmacistAvailability();
+    if (request.nextUrl.searchParams.get("check") === "availability") {
+      return NextResponse.json(availability);
+    }
+
     const supabase = createRequestSupabaseClient(request);
     if (!supabase) {
-      return NextResponse.json({ requests: [], configured: false });
+      return NextResponse.json({
+        requests: [],
+        ...availability,
+      });
     }
 
     const {
@@ -35,7 +79,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ requests: data ?? [], configured: true });
+    return NextResponse.json({
+      requests: data ?? [],
+      ...availability,
+    });
   } catch (err) {
     console.error("Pharmacist GET error:", err);
     return NextResponse.json(
@@ -127,7 +174,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ request: data, ok: true });
+    const availability = await getPharmacistAvailability();
+    return NextResponse.json({ request: data, ok: true, ...availability });
   } catch (err) {
     console.error("Pharmacist POST error:", err);
     return NextResponse.json(
