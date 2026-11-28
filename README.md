@@ -1,4 +1,4 @@
-# DawaiSathi (दवाई साथी)
+# DawaiSathi(दवाई साथी)
 
 **Medicine explanation tool for Indian patients — in their own language, 100% free.**
 
