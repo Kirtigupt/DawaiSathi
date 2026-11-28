@@ -3,6 +3,7 @@ import type { Language } from "@/types";
 import {
   LANGUAGE_NAMES,
   geminiChat,
+  geminiChatStream,
   hasGoogleApiKey,
   normalizeLanguage,
 } from "@/lib/ai";
@@ -94,12 +95,18 @@ export async function POST(request: NextRequest) {
         );
 
       const runGeminiFallback = async () => {
-        const reply = await geminiChat(conversationMessages, systemContent);
-        if (!reply) {
-          send({ type: "error", error: "Could not generate a response." });
+        const ok = await geminiChatStream(
+          conversationMessages,
+          systemContent,
+          (text) => send({ type: "text", text })
+        );
+        if (!ok) {
+          send({
+            type: "error",
+            error: "Could not generate a response. Please try again.",
+          });
           return;
         }
-        send({ type: "text", text: reply });
         send({ type: "done" });
       };
 
@@ -114,19 +121,31 @@ export async function POST(request: NextRequest) {
           ...conversationMessages,
         ];
 
-        const res = await fetch("https://api.sarvam.ai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${SARVAM_API_KEY}`,
-          },
-          body: JSON.stringify({
-            model: "sarvam-m",
-            messages: fullMessages,
-            stream: true,
-            max_tokens: 8192,
-          }),
-        });
+        let res: Response;
+        try {
+          res = await fetch("https://api.sarvam.ai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${SARVAM_API_KEY}`,
+            },
+            body: JSON.stringify({
+              model: "sarvam-m",
+              messages: fullMessages,
+              stream: true,
+              max_tokens: 8192,
+            }),
+            signal: AbortSignal.timeout(8000),
+          });
+        } catch (fetchErr) {
+          console.error("Sarvam fetch exception:", fetchErr);
+          if (hasGemini) {
+            await runGeminiFallback();
+            return;
+          }
+          send({ type: "error", error: "AI service unavailable. Please try again." });
+          return;
+        }
 
         if (!res.ok) {
           const errText = await res.text();

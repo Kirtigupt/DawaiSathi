@@ -15,9 +15,13 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 };
 
 const DEFAULT_GEMINI_MODELS = [
-  "gemini-3-flash-preview",
-  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.7-flash",
   "gemini-3.8-flash",
+  "gemini-3-flash-preview",
 ];
 
 export function isValidLanguage(value: string): value is Language {
@@ -98,7 +102,7 @@ export async function geminiPost(
     ? [model, ...DEFAULT_GEMINI_MODELS.filter((m) => m !== model)]
     : DEFAULT_GEMINI_MODELS;
 
-  const waitMs = [1000, 3000];
+  const waitMs = [500, 1500];
   let lastRes: Response | null = null;
   let lastError: Error | null = null;
 
@@ -113,7 +117,7 @@ export async function geminiPost(
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(body),
-              signal: AbortSignal.timeout(20000),
+              signal: AbortSignal.timeout(8000),
             }
           );
           if (res.status !== 429 && res.status !== 503 && res.status !== 404) {
@@ -156,7 +160,6 @@ export async function geminiOCR(
       generationConfig: {
         maxOutputTokens: 200,
         temperature: temp,
-        thinkingConfig: { thinkingBudget: 0 },
       },
     });
     if (!res.ok) throw new Error(`Gemini OCR failed: ${res.status}`);
@@ -199,7 +202,6 @@ export async function geminiExplain(medicineName: string): Promise<string> {
     generationConfig: {
       maxOutputTokens: 1200,
       temperature: 0.3,
-      thinkingConfig: { thinkingBudget: 0 },
     },
   });
   if (!res.ok) throw new Error(`Gemini explain failed: ${res.status}`);
@@ -246,7 +248,6 @@ export async function geminiTranslate(
     generationConfig: {
       maxOutputTokens: 2000,
       temperature: 0,
-      thinkingConfig: { thinkingBudget: 0 },
     },
   });
   if (!res.ok) throw new Error(`Translation failed: ${res.status}`);
@@ -271,10 +272,101 @@ export async function geminiChat(
     generationConfig: {
       maxOutputTokens: 1200,
       temperature: 0.4,
-      thinkingConfig: { thinkingBudget: 0 },
     },
   });
   if (!res.ok) throw new Error(`Gemini chat failed: ${res.status}`);
   const data = await res.json();
   return extractResponseText(data);
+}
+
+// Streams chat responses directly using Gemini's SSE streamGenerateContent.
+// Tries available models in order, streaming chunks immediately so client
+// never experiences timeouts or "Load failed".
+export async function geminiChatStream(
+  messages: { role: string; content: string }[],
+  systemPrompt: string,
+  onChunk: (text: string) => void
+): Promise<boolean> {
+  const keys = getKeys();
+  if (!keys.length) return false;
+
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+
+  const body = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents,
+    generationConfig: {
+      maxOutputTokens: 1200,
+      temperature: 0.4,
+    },
+  };
+
+  for (const model of DEFAULT_GEMINI_MODELS) {
+    for (const key of keys) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(8000),
+        });
+
+        if (!res.ok) continue;
+
+        const reader = res.body?.getReader();
+        if (!reader) continue;
+
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let receivedAny = false;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data: ")) continue;
+            try {
+              const data = JSON.parse(trimmed.slice(6));
+              const parts = data.candidates?.[0]?.content?.parts || [];
+              for (const p of parts) {
+                if (p.text && !p.thought) {
+                  onChunk(p.text);
+                  receivedAny = true;
+                }
+              }
+            } catch {
+              // skip malformed chunk
+            }
+          }
+        }
+
+        if (receivedAny) return true;
+      } catch {
+        // try next key or model
+      }
+    }
+  }
+
+  // Fallback to non-streaming geminiChat if stream was interrupted
+  try {
+    const full = await geminiChat(messages, systemPrompt);
+    if (full) {
+      onChunk(full);
+      return true;
+    }
+  } catch {
+    // Both failed
+  }
+
+  return false;
 }

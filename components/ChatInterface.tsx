@@ -189,7 +189,12 @@ export default function ChatInterface({
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Network error");
+      const rawMsg = err instanceof Error ? err.message : "Network error";
+      const userMsg =
+        rawMsg === "Load failed" || rawMsg === "Failed to fetch"
+          ? "Connection interrupted. Please try again."
+          : rawMsg;
+      setError(userMsg);
       setMessages((prev) => prev.slice(0, -1));
     } finally {
       setIsStreaming(false);
