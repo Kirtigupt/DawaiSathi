@@ -7,7 +7,6 @@ import Link from "next/link";
 
 interface LoginScreenProps {
   initialError?: string;
-  onContinueAsGuest?: () => void;
 }
 
 const SUPPORTED_LANGUAGES = [
@@ -49,7 +48,6 @@ const FEATURES = [
 
 export default function LoginScreen({
   initialError = "",
-  onContinueAsGuest,
 }: LoginScreenProps) {
   const { supabase } = useAuth();
   const supabaseReady = isSupabaseConfigured();
@@ -346,32 +344,6 @@ export default function LoginScreen({
                       </>
                     )}
                   </button>
-
-                  {/* Or Divider */}
-                  {onContinueAsGuest && (
-                    <>
-                      <div className="flex items-center gap-3 py-1">
-                        <div className="flex-1 h-px bg-border/60" />
-                        <span className="text-[11px] text-muted font-medium uppercase tracking-wider">
-                          or
-                        </span>
-                        <div className="flex-1 h-px bg-border/60" />
-                      </div>
-
-                      {/* Continue as Guest Button */}
-                      <button
-                        type="button"
-                        onClick={onContinueAsGuest}
-                        disabled={loading}
-                        className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-surface-2 hover:bg-surface-2/80 text-text-primary font-medium text-sm py-3 px-4 rounded-xl transition-all duration-150 border border-border hover:border-accent/40 active:scale-[0.99] group"
-                      >
-                        <span className="text-accent text-base group-hover:scale-110 transition-transform">
-                          ✨
-                        </span>
-                        <span>Continue as Guest</span>
-                      </button>
-                    </>
-                  )}
                 </div>
 
                 {/* Privacy & Security Note */}

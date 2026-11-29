@@ -318,9 +318,6 @@ function AppTool({
 
   const handleSignOut = async () => {
     await signOut();
-    if (typeof window !== "undefined") {
-      sessionStorage.removeItem("dawai_guest_active");
-    }
     onGoHome();
   };
 
@@ -859,20 +856,6 @@ function HomeContent() {
   const paramMed = searchParams.get("medicine") || "";
   const paramLang = (searchParams.get("lang") as Language | null) || "hindi";
 
-  // Check if guest chose to continue as guest in this browser session
-  const [isGuestActive, setIsGuestActive] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const stored = sessionStorage.getItem("dawai_guest_active");
-      const guestInfo = getGuestIndicator();
-      return (
-        stored === "true" ||
-        guestInfo.used > 0 ||
-        Boolean(paramTab || paramMed)
-      );
-    }
-    return Boolean(paramTab || paramMed);
-  });
-
   const [showApp, setShowApp] = useState(
     Boolean(paramTab || paramMed || searchParams.get("auth") === "required")
   );
@@ -890,15 +873,11 @@ function HomeContent() {
     medicine: paramMed,
   });
 
-  // When user logs out, clear guest active state so login panel displays over homepage
+  // When user logs out, return to landing view so login panel displays over homepage
   const prevUserRef = useRef(user);
   useEffect(() => {
     if (prevUserRef.current && !user) {
-      setIsGuestActive(false);
       setShowApp(false);
-      if (typeof window !== "undefined") {
-        sessionStorage.removeItem("dawai_guest_active");
-      }
     }
     prevUserRef.current = user;
   }, [user]);
@@ -935,15 +914,8 @@ function HomeContent() {
     );
   }
 
-  const handleContinueAsGuest = () => {
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("dawai_guest_active", "true");
-    }
-    setIsGuestActive(true);
-  };
-
-  // Show login/signup modal on top of the existing website if unauthenticated and not yet continued as guest
-  const showInitialAuthModal = !user && !isGuestActive;
+  // Show login/signup modal on top of the existing website if unauthenticated
+  const showInitialAuthModal = !user;
 
   return (
     <>
@@ -971,15 +943,13 @@ function HomeContent() {
       {/* 2. Login/Signup Modal on top with subtle overlay/blur */}
       {showInitialAuthModal && (
         <AuthModal
-          onClose={handleContinueAsGuest}
+          onClose={() => {}}
           onSuccess={() => {}}
           initialError={authErrorParam}
           title="Sign in to DawaiSathi"
           subtitle="Understand your medicine in everyday words across 11 Indian languages"
           badge="Welcome"
           showFeaturesList={true}
-          showGuestOption={true}
-          onContinueAsGuest={handleContinueAsGuest}
           canDismiss={false}
         />
       )}

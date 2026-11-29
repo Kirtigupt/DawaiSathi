@@ -12,8 +12,6 @@ interface AuthModalProps {
   subtitle?: string;
   badge?: string;
   showFeaturesList?: boolean;
-  showGuestOption?: boolean;
-  onContinueAsGuest?: () => void;
   canDismiss?: boolean;
 }
 
@@ -24,8 +22,6 @@ export default function AuthModal({
   subtitle = "Sync your medicine history & pharmacist chats",
   badge,
   showFeaturesList = false,
-  showGuestOption = false,
-  onContinueAsGuest,
   canDismiss = true,
 }: AuthModalProps) {
   const { supabase } = useAuth();
@@ -229,26 +225,6 @@ export default function AuthModal({
           {loading ? "Redirecting to Google…" : "Continue with Google"}
         </button>
 
-        {showGuestOption && onContinueAsGuest && (
-          <>
-            <div className="flex items-center gap-3 my-3">
-              <div className="flex-1 h-px bg-border/70" />
-              <span className="text-[11px] font-medium text-text-secondary uppercase tracking-wider select-none">
-                or
-              </span>
-              <div className="flex-1 h-px bg-border/70" />
-            </div>
-
-            <button
-              type="button"
-              onClick={onContinueAsGuest}
-              className="w-full flex items-center justify-center py-3 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent font-semibold text-sm transition-all shadow-sm active:scale-[0.99]"
-            >
-              Continue as Guest
-            </button>
-          </>
-        )}
-
         {canDismiss && (
           <button
             type="button"
@@ -261,7 +237,7 @@ export default function AuthModal({
 
         {!supabaseReady && !error && (
           <p className="text-amber-300/80 text-xs text-center mt-3 bg-amber-400/10 border border-amber-400/20 rounded-xl px-3 py-2">
-            Guest mode active — medicine explanations &amp; local history work without signing in.
+            Connecting to authentication services...
           </p>
         )}
 

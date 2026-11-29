@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 
-export type Tab = "pharmacy" | "hospital" | "clinic" | "doctor" | "janaushadhi";
+export type Tab = "pharmacy" | "hospital" | "clinic" | "janaushadhi";
 export type LocationStatus = "requesting" | "granted" | "denied" | "unavailable";
 
 export const TAB_CONFIG: Record<
@@ -25,12 +25,6 @@ export const TAB_CONFIG: Record<
     label: "Clinics",
     resultLabel: "clinics",
     icon: "🩺",
-    radiusKm: 10,
-  },
-  doctor: {
-    label: "Doctors",
-    resultLabel: "doctors",
-    icon: "👨‍⚕️",
     radiusKm: 10,
   },
   janaushadhi: {
@@ -63,7 +57,6 @@ function buildDefaultMapUrl(
     pharmacy: "pharmacy medical store",
     hospital: "hospital emergency",
     clinic: "medical clinic",
-    doctor: "doctor clinic",
     janaushadhi: "Jan Aushadhi Kendra",
   };
   return `https://www.openstreetmap.org/search?query=${encodeURIComponent(
@@ -82,7 +75,6 @@ export default function NearbyHelp() {
     pharmacy: null,
     hospital: null,
     clinic: null,
-    doctor: null,
     janaushadhi: null,
   });
   const [searchMapUrls, setSearchMapUrls] = useState<
@@ -93,7 +85,6 @@ export default function NearbyHelp() {
     pharmacy: null,
     hospital: null,
     clinic: null,
-    doctor: null,
     janaushadhi: null,
   });
   const [fetching, setFetching] = useState(false);
@@ -184,7 +175,6 @@ export default function NearbyHelp() {
           pharmacy: null,
           hospital: null,
           clinic: null,
-          doctor: null,
           janaushadhi: null,
         });
         setSearchMapUrls({});
@@ -192,7 +182,6 @@ export default function NearbyHelp() {
           pharmacy: null,
           hospital: null,
           clinic: null,
-          doctor: null,
           janaushadhi: null,
         });
         fetchResults(freshCoords, tabToLoad, true);
@@ -370,7 +359,6 @@ export default function NearbyHelp() {
             "pharmacy",
             "hospital",
             "clinic",
-            "doctor",
             "janaushadhi",
           ] as Tab[]
         ).map((tab) => {

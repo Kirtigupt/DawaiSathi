@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   JANAUSHADHI_TOTAL_COUNT,
-  searchJanaushadhi,
+  searchJanaushadhiDetailed,
 } from "@/lib/janaushadhi";
 
 export async function GET(request: NextRequest) {
@@ -12,14 +12,19 @@ export async function GET(request: NextRequest) {
     ? Math.max(1, Math.min(rawLimit, 40))
     : 15;
 
-  const matches = searchJanaushadhi(query, limit);
+  const searchResponse = searchJanaushadhiDetailed(query, limit);
 
   return NextResponse.json({
     totalProducts: JANAUSHADHI_TOTAL_COUNT,
     query,
-    results: matches.map((m) => ({
+    matchedBrand: searchResponse.matchedBrand ?? null,
+    genericEquivalent: searchResponse.genericEquivalent ?? null,
+    suggestions: searchResponse.suggestions ?? [],
+    results: searchResponse.results.map((m) => ({
       ...m.product,
       score: Number(m.score.toFixed(3)),
+      matchedBrand: m.matchedBrand ?? null,
+      genericEquivalent: m.genericEquivalent ?? null,
     })),
   });
 }

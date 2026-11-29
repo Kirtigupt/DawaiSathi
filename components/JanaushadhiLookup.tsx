@@ -9,9 +9,12 @@ interface GenericResult {
   unit_size: string;
   mrp: number;
   score: number;
+  matchedBrand?: string | null;
+  genericEquivalent?: string | null;
 }
 
 const POPULAR_QUERIES = [
+  "Dolo",
   "Paracetamol",
   "Metformin",
   "Pantoprazole",
@@ -31,6 +34,9 @@ export default function JanaushadhiLookup({
   const [totalProducts, setTotalProducts] = useState(2439);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [matchedBrand, setMatchedBrand] = useState<string | null>(null);
+  const [genericEquivalent, setGenericEquivalent] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,6 +52,9 @@ export default function JanaushadhiLookup({
         const data = await res.json();
         setResults(data.results || []);
         if (data.totalProducts) setTotalProducts(data.totalProducts);
+        setMatchedBrand(data.matchedBrand || null);
+        setGenericEquivalent(data.genericEquivalent || null);
+        setSuggestions(data.suggestions || []);
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setError("Could not load Jan Aushadhi catalog.");
@@ -104,7 +113,7 @@ export default function JanaushadhiLookup({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search generic or salt name (e.g. Paracetamol 500mg, Metformin)..."
+            placeholder="Search brand (e.g. Dolo, Augmentin), generic salt, or ingredient..."
             className="flex-1 bg-transparent text-sm text-text-primary placeholder:text-muted/60 outline-none"
           />
           {query && (
@@ -117,6 +126,23 @@ export default function JanaushadhiLookup({
             </button>
           )}
         </div>
+
+        {/* Brand match banner */}
+        {matchedBrand && genericEquivalent && results.length > 0 && (
+          <div
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs mt-3 transition-all"
+            style={{
+              background: "rgba(74,222,128,0.08)",
+              border: "1px solid rgba(74,222,128,0.22)",
+              color: "#86efac",
+            }}
+          >
+            <span className="text-sm">💡</span>
+            <span>
+              Brand matched: <strong className="text-white">{matchedBrand}</strong> → Showing Jan Aushadhi generic equivalents for <strong className="text-emerald-300">{genericEquivalent}</strong>
+            </span>
+          </div>
+        )}
 
         {/* Quick filter chips */}
         <div className="flex flex-wrap gap-1.5 mt-3">
@@ -159,13 +185,37 @@ export default function JanaushadhiLookup({
       ) : error ? (
         <div className="text-center py-8 text-danger text-sm">{error}</div>
       ) : results.length === 0 ? (
-        <div className="app-card text-center py-10">
-          <p className="text-text-secondary text-sm">
-            No generic medicines matched &ldquo;{query}&rdquo;
-          </p>
-          <p className="text-muted text-xs mt-1">
-            Try searching by active ingredient (e.g. Paracetamol instead of Dolo)
-          </p>
+        <div className="app-card text-center py-10 px-4 space-y-3">
+          <div className="w-10 h-10 mx-auto rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-lg">
+            🔍
+          </div>
+          <div>
+            <p className="text-text-primary font-medium text-sm">
+              No Jan Aushadhi generic medicines matched &ldquo;{query}&rdquo;
+            </p>
+            <p className="text-muted text-xs mt-1 max-w-md mx-auto">
+              Try searching by generic salt, active ingredient, or popular brand name (e.g. Dolo, Paracetamol, Metformin, Pantoprazole).
+            </p>
+          </div>
+          {suggestions.length > 0 && (
+            <div className="pt-2">
+              <p className="text-xs text-text-secondary mb-2 font-medium">
+                Try searching for these popular medicines:
+              </p>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {suggestions.map((sug) => (
+                  <button
+                    key={sug}
+                    type="button"
+                    onClick={() => setQuery(sug)}
+                    className="text-xs px-3 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
+                  >
+                    {sug}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 gap-3">

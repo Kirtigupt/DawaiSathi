@@ -5,7 +5,6 @@ const VALID_NEARBY_TYPES = [
   "pharmacy",
   "hospital",
   "clinic",
-  "doctor",
   "janaushadhi",
 ] as const;
 
@@ -15,7 +14,6 @@ const GEOAPIFY_CATEGORIES: Record<NearbyType, string> = {
   pharmacy: "healthcare.pharmacy",
   hospital: "healthcare.hospital",
   clinic: "healthcare.clinic_or_praxis",
-  doctor: "healthcare.doctor,healthcare.dentist",
   janaushadhi: "healthcare.pharmacy",
 };
 
@@ -23,7 +21,6 @@ const SEARCH_RADII_METERS: Record<NearbyType, number> = {
   pharmacy: 10000, // 10 km
   hospital: 15000, // 15 km
   clinic: 10000,   // 10 km
-  doctor: 10000,   // 10 km
   janaushadhi: 20000, // 20 km
 };
 
@@ -52,8 +49,6 @@ function buildSearchMapUrl(lat: number, lng: number, type: NearbyType): string {
       ? "hospital emergency"
       : type === "clinic"
       ? "medical clinic"
-      : type === "doctor"
-      ? "doctor clinic"
       : "pharmacy medical store";
   return `https://www.openstreetmap.org/search?query=${encodeURIComponent(
     term
@@ -256,8 +251,6 @@ export async function POST(request: NextRequest) {
             ? "Nearby Hospital"
             : nearbyType === "clinic"
             ? "Medical Clinic"
-            : nearbyType === "doctor"
-            ? "Doctor / Physician"
             : "Pharmacy / Medical Store");
 
         const formattedAddress =

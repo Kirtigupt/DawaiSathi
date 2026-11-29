@@ -269,13 +269,6 @@ export default function LandingPage({
           >
             Languages
           </a>
-          <a
-            href="#features"
-            className="hover:text-white transition-colors text-inherit no-underline"
-            style={{ color: "inherit", textDecoration: "none" }}
-          >
-            Free Features
-          </a>
           <button
             type="button"
             onClick={() => onEnter({ tab: "generics" })}

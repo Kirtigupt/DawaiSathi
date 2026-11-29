@@ -64,4 +64,29 @@ assert.ok(
   )
 );
 
+// 5. Brand-to-Generic search for Dolo, Paracetamol, Metformin
+const searchDolo = searchJanaushadhi("Dolo", 5);
+assert.ok(searchDolo.length > 0, "Should return generic matches for Dolo");
+assert.ok(
+  searchDolo.some((m) =>
+    m.product.generic_name.toLowerCase().includes("paracetamol")
+  ),
+  "Dolo must map to Paracetamol"
+);
+assert.equal(searchDolo[0].matchedBrand, "Dolo");
+assert.equal(searchDolo[0].genericEquivalent, "Paracetamol");
+
+const searchDolo650 = searchJanaushadhi("Dolo 650", 5);
+assert.ok(searchDolo650.length > 0, "Should match Dolo 650");
+assert.ok(
+  searchDolo650[0].product.generic_name.toLowerCase().includes("650"),
+  "Top match for Dolo 650 should include 650mg strength"
+);
+
+const searchParaPartial = searchJanaushadhi("Para", 5);
+assert.ok(searchParaPartial.length > 0, "Partial search 'Para' should return results");
+assert.ok(
+  searchParaPartial[0].product.generic_name.toLowerCase().includes("paracetamol")
+);
+
 console.log("✓ All unit tests passed!");
