@@ -11,7 +11,6 @@ import ChatInterface, {
   type JanaushadhiProductInfo,
 } from "@/components/ChatInterface";
 import UsageBar from "@/components/UsageBar";
-import LandingPage from "@/components/LandingPage";
 import LoginScreen from "@/components/LoginScreen";
 import PrescriptionTab from "@/components/PrescriptionTab";
 import JanaushadhiLookup from "@/components/JanaushadhiLookup";
@@ -328,6 +327,10 @@ function AppTool({
 
   const handleSignOut = async () => {
     await signOut();
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("dawai_guest_active");
+    }
+    onGoHome();
   };
 
   const handleAuthSuccess = async () => {
@@ -877,11 +880,25 @@ function HomeContent() {
   const paramTab = searchParams.get("tab") as AppTab | null;
   const paramMed = searchParams.get("medicine") || "";
   const paramLang = (searchParams.get("lang") as Language | null) || "hindi";
-  const shouldOpenApp = Boolean(
-    paramTab || paramMed || searchParams.get("auth") === "required"
+
+  // Check if guest chose to continue as guest, or has active searches, or came via direct link
+  const [isGuestActive, setIsGuestActive] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const stored = sessionStorage.getItem("dawai_guest_active");
+      const guestInfo = getGuestIndicator();
+      return (
+        stored === "true" ||
+        guestInfo.used > 0 ||
+        Boolean(paramTab || paramMed)
+      );
+    }
+    return Boolean(paramTab || paramMed);
+  });
+
+  const [showApp, setShowApp] = useState(
+    Boolean(paramTab || paramMed || searchParams.get("auth") === "required")
   );
 
-  const [showApp, setShowApp] = useState(shouldOpenApp);
   const [appConfig, setAppConfig] = useState<{
     tab: AppTab;
     language: Language;
@@ -927,11 +944,18 @@ function HomeContent() {
     );
   }
 
-  // 2. Both guests and logged-in users can access the app
-  if (showApp || user) {
+  // 2. Authenticated users with valid session go directly to the main app,
+  //    OR guests who chose "Continue as Guest"
+  if (user || isGuestActive || showApp) {
     return (
       <AppTool
-        onGoHome={() => setShowApp(false)}
+        onGoHome={() => {
+          setIsGuestActive(false);
+          setShowApp(false);
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem("dawai_guest_active");
+          }
+        }}
         initialTab={appConfig.tab}
         initialLanguage={appConfig.language}
         initialMedicine={appConfig.medicine}
@@ -939,15 +963,15 @@ function HomeContent() {
     );
   }
 
-  // 3. Landing page for unauthenticated visitors
+  // 3. Unauthenticated visitors see the Authentication screen first
   return (
-    <LandingPage
-      onEnter={(opts) => {
-        setAppConfig({
-          tab: opts?.tab ?? "explain",
-          language: opts?.language ?? "hindi",
-          medicine: opts?.medicine ?? "",
-        });
+    <LoginScreen
+      initialError={authErrorParam}
+      onContinueAsGuest={() => {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("dawai_guest_active", "true");
+        }
+        setIsGuestActive(true);
         setShowApp(true);
       }}
     />
