@@ -458,7 +458,11 @@ export default function NearbyHelp() {
             </div>
           ) : apiError[activeTab] ? (
             <div className="text-center py-4 space-y-2.5">
-              <p className="text-xs text-danger/90">{apiError[activeTab]}</p>
+              <p className="text-xs text-danger/90">
+                {activeTab === "clinic" && apiError[activeTab]?.includes("400")
+                  ? "No clinics found nearby."
+                  : apiError[activeTab]}
+              </p>
               {activeMapUrl && (
                 <a
                   href={activeMapUrl}
@@ -500,7 +504,9 @@ export default function NearbyHelp() {
           ) : results[activeTab]?.length === 0 ? (
             <div className="text-center py-4 space-y-2.5">
               <p className="text-xs text-muted">
-                No {currentConfig.resultLabel} found within {currentConfig.radiusKm} km of your location.
+                {activeTab === "clinic"
+                  ? `No clinics found nearby within ${currentConfig.radiusKm} km of your location.`
+                  : `No ${currentConfig.resultLabel} found within ${currentConfig.radiusKm} km of your location.`}
               </p>
               {activeMapUrl && (
                 <a

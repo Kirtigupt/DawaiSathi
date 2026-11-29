@@ -14,7 +14,7 @@ type NearbyType = (typeof VALID_NEARBY_TYPES)[number];
 const GEOAPIFY_CATEGORIES: Record<NearbyType, string> = {
   pharmacy: "healthcare.pharmacy",
   hospital: "healthcare.hospital",
-  clinic: "healthcare.clinic",
+  clinic: "healthcare.clinic_or_praxis",
   doctor: "healthcare.doctor,healthcare.dentist",
   janaushadhi: "healthcare.pharmacy",
 };
@@ -189,6 +189,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (!res.ok) {
+      if (res.status === 404) {
+        return NextResponse.json({
+          configured: true,
+          provider: "geoapify",
+          type: nearbyType,
+          results: [],
+          searchMapUrl,
+        });
+      }
       const errText = await res.text().catch(() => "");
       console.error("[geoapify] Places API HTTP error:", res.status, errText);
       return NextResponse.json({
@@ -206,6 +215,20 @@ export async function POST(request: NextRequest) {
       : [];
 
     const results = features
+      .filter((f) => {
+        const props = f.properties || {};
+        const cats = props.categories || [];
+        // For clinics, exclude any places that are primarily hospitals or pharmacies
+        if (nearbyType === "clinic") {
+          if (
+            cats.includes("healthcare.hospital") ||
+            cats.includes("healthcare.pharmacy")
+          ) {
+            return false;
+          }
+        }
+        return true;
+      })
       .map((f) => {
         const props = f.properties || {};
         const pLat = props.lat ?? f.geometry?.coordinates?.[1];

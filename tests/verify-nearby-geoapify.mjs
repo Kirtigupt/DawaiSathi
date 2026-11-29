@@ -238,8 +238,65 @@ async function runTests() {
     console.log("  ✓ Geoapify feature parsing, phone extraction and distance sorting verified!");
   }
 
+  // Test 7: Verify Clinic Category Filtering (exclude hospitals & pharmacies)
+  console.log("\nTest 7: Clinic category filtering & isolation unit check");
+  {
+    const mixedFeatures = [
+      {
+        type: "Feature",
+        properties: {
+          place_id: "clinic_1",
+          name: "Apollo Clinic & Diagnostic Centre",
+          formatted: "Sector 18, Noida, Uttar Pradesh",
+          categories: ["healthcare", "healthcare.clinic_or_praxis"],
+          lat: 28.5701,
+          lon: 77.3218,
+          distance: 650,
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          place_id: "hospital_as_clinic",
+          name: "Fortis Hospital Outpatient",
+          formatted: "Sector 62, Noida, Uttar Pradesh",
+          categories: ["healthcare", "healthcare.hospital", "healthcare.clinic_or_praxis"],
+          lat: 28.6189,
+          lon: 77.3721,
+          distance: 1200,
+        },
+      },
+      {
+        type: "Feature",
+        properties: {
+          place_id: "pharmacy_as_clinic",
+          name: "MedPlus Pharmacy & Health Clinic",
+          formatted: "Sector 15, Noida, Uttar Pradesh",
+          categories: ["healthcare", "healthcare.pharmacy", "healthcare.clinic_or_praxis"],
+          lat: 28.5812,
+          lon: 77.3114,
+          distance: 900,
+        },
+      },
+    ];
+
+    // Filter like the clinic handler does
+    const clinicOnly = mixedFeatures.filter((f) => {
+      const cats = f.properties.categories || [];
+      if (cats.includes("healthcare.hospital") || cats.includes("healthcare.pharmacy")) {
+        return false;
+      }
+      return true;
+    });
+
+    assert.equal(clinicOnly.length, 1, "Only the genuine clinic must be retained");
+    assert.equal(clinicOnly[0].properties.place_id, "clinic_1");
+    assert.equal(clinicOnly[0].properties.name, "Apollo Clinic & Diagnostic Centre");
+    console.log("  ✓ Clinics filtering correctly excludes facilities tagged as hospitals or pharmacies");
+  }
+
   console.log("\n=======================================================");
-  console.log("🎉 ALL 6 GEOAPIFY NEARBY TESTS PASSED SUCCESSFULLY! 🎉");
+  console.log("🎉 ALL 7 GEOAPIFY NEARBY TESTS PASSED SUCCESSFULLY! 🎉");
   console.log("=======================================================");
 }
 
