@@ -6,12 +6,15 @@ import { useAuth } from "@/components/AuthProvider";
 
 interface AuthModalProps {
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess?: () => void;
   initialError?: string;
   title?: string;
   subtitle?: string;
   badge?: string;
   showFeaturesList?: boolean;
+  showGuestOption?: boolean;
+  onContinueAsGuest?: () => void;
+  canDismiss?: boolean;
 }
 
 export default function AuthModal({
@@ -21,6 +24,9 @@ export default function AuthModal({
   subtitle = "Sync your medicine history & pharmacist chats",
   badge,
   showFeaturesList = false,
+  showGuestOption = false,
+  onContinueAsGuest,
+  canDismiss = true,
 }: AuthModalProps) {
   const { supabase } = useAuth();
   const supabaseReady = isSupabaseConfigured();
@@ -121,7 +127,9 @@ export default function AuthModal({
   return (
     <div
       className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-      onClick={onClose}
+      onClick={() => {
+        if (canDismiss) onClose();
+      }}
     >
       <div
         className="bg-surface border border-border rounded-2xl w-full max-w-sm p-6 animate-slide-up shadow-2xl"
@@ -141,13 +149,15 @@ export default function AuthModal({
               {subtitle}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close sign in dialog"
-            className="text-muted hover:text-text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-2 shrink-0 ml-2"
-          >
-            ✕
-          </button>
+          {canDismiss && (
+            <button
+              onClick={onClose}
+              aria-label="Close sign in dialog"
+              className="text-muted hover:text-text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-2 shrink-0 ml-2"
+            >
+              ✕
+            </button>
+          )}
         </div>
 
         {showFeaturesList && (
@@ -183,7 +193,7 @@ export default function AuthModal({
                 setError("");
                 setPhone(e.target.value.replace(/\D/g, ""));
               }}
-              className="flex-1 bg-transparent text-text-primary text-sm outline-none placeholder:text-muted/60"
+              className="flex-1 bg-transparent text-text-primary text-base sm:text-sm outline-none placeholder:text-muted/60"
             />
           </div>
         </div>
@@ -191,7 +201,7 @@ export default function AuthModal({
         <button
           onClick={handleGoogleSignIn}
           disabled={loading || phoneInvalid}
-          className="w-full flex items-center justify-center gap-3 bg-white text-gray-800 font-semibold py-3 rounded-xl hover:bg-gray-100 transition-all disabled:opacity-45 disabled:cursor-not-allowed shadow-sm"
+          className="w-full flex items-center justify-center gap-3 bg-white text-gray-800 font-semibold py-3 rounded-xl hover:bg-gray-100 transition-all disabled:opacity-45 disabled:cursor-not-allowed shadow-sm active:scale-[0.99]"
         >
           <svg
             width="18"
@@ -219,13 +229,38 @@ export default function AuthModal({
           {loading ? "Redirecting to Google…" : "Continue with Google"}
         </button>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-full text-center py-2 text-xs text-text-secondary hover:text-text-primary transition-colors mt-1"
-        >
-          Continue viewing current result
-        </button>
+        {showGuestOption && onContinueAsGuest && (
+          <>
+            <div className="flex items-center gap-3 my-3">
+              <div className="flex-1 h-px bg-border/70" />
+              <span className="text-[11px] font-medium text-text-secondary uppercase tracking-wider select-none">
+                or
+              </span>
+              <div className="flex-1 h-px bg-border/70" />
+            </div>
+
+            <button
+              type="button"
+              onClick={onContinueAsGuest}
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent font-semibold text-sm transition-all shadow-sm active:scale-[0.99]"
+            >
+              <span>Continue as Guest</span>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30">
+                2 Free Searches
+              </span>
+            </button>
+          </>
+        )}
+
+        {canDismiss && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full text-center py-2 text-xs text-text-secondary hover:text-text-primary transition-colors mt-1"
+          >
+            Continue viewing current result
+          </button>
+        )}
 
         {!supabaseReady && !error && (
           <p className="text-amber-300/80 text-xs text-center mt-3 bg-amber-400/10 border border-amber-400/20 rounded-xl px-3 py-2">

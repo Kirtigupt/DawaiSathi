@@ -11,7 +11,7 @@ import ChatInterface, {
   type JanaushadhiProductInfo,
 } from "@/components/ChatInterface";
 import UsageBar from "@/components/UsageBar";
-import LoginScreen from "@/components/LoginScreen";
+import LandingPage from "@/components/LandingPage";
 import PrescriptionTab from "@/components/PrescriptionTab";
 import JanaushadhiLookup from "@/components/JanaushadhiLookup";
 import PharmacistModal from "@/components/PharmacistModal";
@@ -881,7 +881,7 @@ function HomeContent() {
   const paramMed = searchParams.get("medicine") || "";
   const paramLang = (searchParams.get("lang") as Language | null) || "hindi";
 
-  // Check if guest chose to continue as guest, or has active searches, or came via direct link
+  // Check if guest chose to continue as guest in this browser session
   const [isGuestActive, setIsGuestActive] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
       const stored = sessionStorage.getItem("dawai_guest_active");
@@ -911,6 +911,19 @@ function HomeContent() {
     language: paramLang,
     medicine: paramMed,
   });
+
+  // When user logs out, clear guest active state so login panel displays over homepage
+  const prevUserRef = useRef(user);
+  useEffect(() => {
+    if (prevUserRef.current && !user) {
+      setIsGuestActive(false);
+      setShowApp(false);
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("dawai_guest_active");
+      }
+    }
+    prevUserRef.current = user;
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -944,37 +957,55 @@ function HomeContent() {
     );
   }
 
-  // 2. Authenticated users with valid session go directly to the main app,
-  //    OR guests who chose "Continue as Guest"
-  if (user || isGuestActive || showApp) {
-    return (
-      <AppTool
-        onGoHome={() => {
-          setIsGuestActive(false);
-          setShowApp(false);
-          if (typeof window !== "undefined") {
-            sessionStorage.removeItem("dawai_guest_active");
-          }
-        }}
-        initialTab={appConfig.tab}
-        initialLanguage={appConfig.language}
-        initialMedicine={appConfig.medicine}
-      />
-    );
-  }
+  const handleContinueAsGuest = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("dawai_guest_active", "true");
+    }
+    setIsGuestActive(true);
+  };
 
-  // 3. Unauthenticated visitors see the Authentication screen first
+  // Show login/signup modal on top of the existing website if unauthenticated and not yet continued as guest
+  const showInitialAuthModal = !user && !isGuestActive;
+
   return (
-    <LoginScreen
-      initialError={authErrorParam}
-      onContinueAsGuest={() => {
-        if (typeof window !== "undefined") {
-          sessionStorage.setItem("dawai_guest_active", "true");
-        }
-        setIsGuestActive(true);
-        setShowApp(true);
-      }}
-    />
+    <>
+      {/* 1. Underlying DawaiSathi Website (always preserved) */}
+      {showApp ? (
+        <AppTool
+          onGoHome={() => setShowApp(false)}
+          initialTab={appConfig.tab}
+          initialLanguage={appConfig.language}
+          initialMedicine={appConfig.medicine}
+        />
+      ) : (
+        <LandingPage
+          onEnter={(opts) => {
+            setAppConfig({
+              tab: opts?.tab ?? "explain",
+              language: opts?.language ?? "hindi",
+              medicine: opts?.medicine ?? "",
+            });
+            setShowApp(true);
+          }}
+        />
+      )}
+
+      {/* 2. Login/Signup Modal on top with subtle overlay/blur */}
+      {showInitialAuthModal && (
+        <AuthModal
+          onClose={handleContinueAsGuest}
+          onSuccess={() => {}}
+          initialError={authErrorParam}
+          title="Sign in to DawaiSathi"
+          subtitle="Understand your medicine in everyday words across 11 Indian languages"
+          badge="Welcome"
+          showFeaturesList={true}
+          showGuestOption={true}
+          onContinueAsGuest={handleContinueAsGuest}
+          canDismiss={false}
+        />
+      )}
+    </>
   );
 }
 
