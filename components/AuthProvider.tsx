@@ -181,11 +181,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [supabase, syncPendingPhone, syncProfile]);
 
   const signOut = useCallback(async () => {
-    if (supabase) {
-      await supabase.auth.signOut();
+    try {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+    } catch (err) {
+      console.error("SignOut error:", err);
+    } finally {
+      setSession(null);
+      setUser(null);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("pendingPhone");
+        if (window.location.pathname !== "/") {
+          window.location.href = "/";
+        }
+      }
     }
-    setSession(null);
-    setUser(null);
   }, [supabase]);
 
   const value = useMemo<AuthContextValue>(

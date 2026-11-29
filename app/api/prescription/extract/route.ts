@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractResponseText, geminiPost, hasGoogleApiKey } from "@/lib/ai";
+import { getAuthenticatedUser } from "@/lib/supabase-server";
 
 export async function POST(request: NextRequest) {
+  const user = await getAuthenticatedUser(request);
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Please sign in to continue." },
+      { status: 401 }
+    );
+  }
+
   if (!hasGoogleApiKey()) {
     return NextResponse.json(
       { error: "Gemini API not configured. Please add GOOGLE_API_KEY." },
@@ -61,7 +70,6 @@ Rules:
       generationConfig: {
         maxOutputTokens: 800,
         temperature: 0,
-        thinkingConfig: { thinkingBudget: 0 },
       },
     });
 

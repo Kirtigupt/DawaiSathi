@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
@@ -73,3 +73,34 @@ export function createAdminSupabaseClient(): SupabaseClient | null {
     }
   );
 }
+
+export async function getAuthenticatedUser(
+  request: NextRequest
+): Promise<User | null> {
+  const supabase = createRequestSupabaseClient(request);
+  if (!supabase) return null;
+
+  try {
+    const authHeader = request.headers.get("authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.substring(7).trim();
+      if (token) {
+        const {
+          data: { user },
+          error,
+        } = await supabase.auth.getUser(token);
+        if (!error && user) return user;
+      }
+    }
+
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (error || !user) return null;
+    return user;
+  } catch {
+    return null;
+  }
+}
+

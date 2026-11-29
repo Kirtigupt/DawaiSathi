@@ -50,9 +50,13 @@ export default function HistoryPage() {
 
   useEffect(() => {
     if (!authLoading) {
+      if (!user) {
+        router.replace("/?next=/history");
+        return;
+      }
       fetchHistory();
     }
-  }, [authLoading, user?.id, fetchHistory]);
+  }, [authLoading, user, fetchHistory, router]);
 
   const handleDelete = async (id: string) => {
     if (isGuest) {
@@ -104,6 +108,23 @@ export default function HistoryPage() {
     const matchesLang = langFilter === "all" || e.language === langFilter;
     return matchesSearch && matchesLang;
   });
+
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <div className="flex items-center gap-3 mb-4 animate-pulse">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent/20 to-accent/5 border border-accent/30 flex items-center justify-center text-accent font-bold text-xl">
+            द
+          </div>
+          <span className="font-bold text-xl text-text-primary tracking-tight">
+            DawaiSathi
+          </span>
+        </div>
+        <div className="w-6 h-6 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
+        <p className="text-text-secondary text-xs mt-3">Loading history...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

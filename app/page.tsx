@@ -12,12 +12,21 @@ import ChatInterface, {
 } from "@/components/ChatInterface";
 import UsageBar from "@/components/UsageBar";
 import LandingPage from "@/components/LandingPage";
+import LoginScreen from "@/components/LoginScreen";
 import PrescriptionTab from "@/components/PrescriptionTab";
 import JanaushadhiLookup from "@/components/JanaushadhiLookup";
 import PharmacistModal from "@/components/PharmacistModal";
 import type { Language, UserProfile } from "@/types";
 import { LANGUAGE_LABELS } from "@/types";
 import { track } from "@/lib/posthog";
+import {
+  canGuestSearch,
+  clearPendingGuestSearch,
+  getGuestIndicator,
+  getPendingGuestSearch,
+  recordGuestSearch,
+  setPendingGuestSearch,
+} from "@/lib/guest-tracker";
 
 function toTitleCase(s: string) {
   return s
@@ -50,6 +59,20 @@ function AppTool({
 
   const [activeTab, setActiveTab] = useState<AppTab>(initialTab);
   const [showAuth, setShowAuth] = useState(false);
+  const [authModalConfig, setAuthModalConfig] = useState<{
+    title?: string;
+    subtitle?: string;
+    badge?: string;
+    showFeaturesList?: boolean;
+  }>({});
+  const [guestIndicator, setGuestIndicator] = useState(() => getGuestIndicator());
+
+  useEffect(() => {
+    const handleGuestChange = () => setGuestIndicator(getGuestIndicator());
+    window.addEventListener("dawai_guest_state_change", handleGuestChange);
+    return () =>
+      window.removeEventListener("dawai_guest_state_change", handleGuestChange);
+  }, []);
   const [pharmacistContext, setPharmacistContext] = useState<{
     medicineName: string;
     language: Language;
@@ -146,6 +169,23 @@ function AppTool({
       setError("Please enter a medicine name or upload a photo");
       return;
     }
+
+    // Client-side 2-search limit for unauthenticated guests
+    if (!user && medInput) {
+      if (!canGuestSearch(medInput)) {
+        setPendingGuestSearch({ medicine: medInput, language, tab: "explain" });
+        setAuthModalConfig({
+          title: "You've explored 2 medicines for free!",
+          subtitle:
+            "Create an account to continue exploring medicines, save your medicine history, and unlock all DawaiSathi features.",
+          badge: "Free limit reached (2/2 searches)",
+          showFeaturesList: true,
+        });
+        setShowAuth(true);
+        return;
+      }
+    }
+
     if (overrideMedicine) setMedicineName(overrideMedicine);
 
     setError("");
@@ -176,7 +216,20 @@ function AppTool({
       });
 
       if (!res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403 && data.limitReached) {
+          setPendingGuestSearch({ medicine: medInput, language, tab: "explain" });
+          setAuthModalConfig({
+            title: "You've explored 2 medicines for free!",
+            subtitle:
+              "Create an account to continue exploring medicines, save your medicine history, and unlock all DawaiSathi features.",
+            badge: "Free limit reached (2/2 searches)",
+            showFeaturesList: true,
+          });
+          setShowAuth(true);
+          setIsLoading(false);
+          return;
+        }
         setError(data.error || "Something went wrong. Please try again.");
         setIsLoading(false);
         return;
@@ -234,6 +287,11 @@ function AppTool({
                 source: imageBase64 ? "photo" : "typed",
               });
 
+              if (!user) {
+                recordGuestSearch(resolvedMedicine);
+                setGuestIndicator(getGuestIndicator());
+              }
+
               if (!data.saved && explanationAccum.current) {
                 saveGuestHistoryItem({
                   medicine_name: resolvedMedicine,
@@ -275,7 +333,15 @@ function AppTool({
   const handleAuthSuccess = async () => {
     setShowAuth(false);
     await refreshProfile();
-    router.replace("/");
+    const pending = getPendingGuestSearch();
+    if (pending?.medicine) {
+      clearPendingGuestSearch();
+      setMedicineName(pending.medicine);
+      if (pending.language) setLanguage(pending.language as Language);
+      handleSubmit(pending.medicine);
+    } else {
+      router.replace("/");
+    }
   };
 
   const displayMedicine = toTitleCase(extractedMedicine || medicineName);
@@ -469,7 +535,20 @@ function AppTool({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    if (!user && tab.id === "prescription") {
+                      setAuthModalConfig({
+                        title: "Sign in to Scan Prescriptions",
+                        subtitle:
+                          "Prescription photo scanning requires a free DawaiSathi account. Sign in to extract and understand all your medicines.",
+                        badge: "Account Required",
+                        showFeaturesList: true,
+                      });
+                      setShowAuth(true);
+                      return;
+                    }
+                    setActiveTab(tab.id);
+                  }}
                   className="text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-lg transition-all font-medium"
                   style={
                     activeTab === tab.id
@@ -518,7 +597,22 @@ function AppTool({
         {activeTab === "explain" && !showChat && !isLoading && (
           <div className="flex-1 flex flex-col items-center justify-center py-6 gap-3">
             <div className="w-full max-w-[680px]">
-              <UsageBar savedCount={user?.explanation_count} />
+              <UsageBar
+                savedCount={user?.explanation_count}
+                isGuest={!user}
+                guestUsed={guestIndicator.used}
+                guestLimit={guestIndicator.limit}
+                onSignInClick={() => {
+                  setAuthModalConfig({
+                    title: "Sign in to DawaiSathi",
+                    subtitle:
+                      "Sync your medicine history and unlock unlimited searches",
+                    badge: "Free Account",
+                    showFeaturesList: true,
+                  });
+                  setShowAuth(true);
+                }}
+              />
             </div>
 
             <div
@@ -704,7 +798,23 @@ function AppTool({
             For information only — not medical advice
           </p>
           <p className="text-xs" style={{ color: "#4a6a7a" }}>
-            <a href="/history" className="hover:text-text-secondary transition-colors">
+            <a
+              href="/history"
+              onClick={(e) => {
+                if (!user) {
+                  e.preventDefault();
+                  setAuthModalConfig({
+                    title: "Sign in to View History",
+                    subtitle:
+                      "Medicine history requires a free DawaiSathi account to securely sync across your devices.",
+                    badge: "Account Required",
+                    showFeaturesList: true,
+                  });
+                  setShowAuth(true);
+                }
+              }}
+              className="hover:text-text-secondary transition-colors"
+            >
               History
             </a>
             {" · "}
@@ -735,6 +845,10 @@ function AppTool({
           }}
           onSuccess={handleAuthSuccess}
           initialError={authError}
+          title={authModalConfig.title}
+          subtitle={authModalConfig.subtitle}
+          badge={authModalConfig.badge}
+          showFeaturesList={authModalConfig.showFeaturesList}
         />
       )}
 
@@ -756,7 +870,10 @@ function AppTool({
 }
 
 function HomeContent() {
+  const { session, user, authLoading } = useAuth();
   const searchParams = useSearchParams();
+  const authErrorParam = searchParams.get("auth_error") || "";
+
   const paramTab = searchParams.get("tab") as AppTab | null;
   const paramMed = searchParams.get("medicine") || "";
   const paramLang = (searchParams.get("lang") as Language | null) || "hindi";
@@ -778,7 +895,40 @@ function HomeContent() {
     medicine: paramMed,
   });
 
-  if (showApp) {
+  useEffect(() => {
+    if (user) {
+      const pending = getPendingGuestSearch();
+      if (pending?.medicine) {
+        setAppConfig({
+          tab: "explain",
+          language: (pending.language as Language) || "hindi",
+          medicine: pending.medicine,
+        });
+        setShowApp(true);
+      }
+    }
+  }, [user]);
+
+  // 1. Loading state: verify Supabase session before rendering content
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <div className="flex items-center gap-3 mb-4 animate-pulse">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent/20 to-accent/5 border border-accent/30 flex items-center justify-center text-accent font-bold text-xl">
+            द
+          </div>
+          <span className="font-bold text-xl text-text-primary tracking-tight">
+            DawaiSathi
+          </span>
+        </div>
+        <div className="w-6 h-6 border-2 border-accent/20 border-t-accent rounded-full animate-spin" />
+        <p className="text-text-secondary text-xs mt-3">Connecting to DawaiSathi...</p>
+      </div>
+    );
+  }
+
+  // 2. Both guests and logged-in users can access the app
+  if (showApp || user) {
     return (
       <AppTool
         onGoHome={() => setShowApp(false)}
@@ -789,6 +939,7 @@ function HomeContent() {
     );
   }
 
+  // 3. Landing page for unauthenticated visitors
   return (
     <LandingPage
       onEnter={(opts) => {

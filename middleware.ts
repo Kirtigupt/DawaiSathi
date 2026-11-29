@@ -61,11 +61,23 @@ export async function middleware(request: NextRequest) {
     },
   });
 
+  let user = null;
   try {
     // Refresh expired Supabase auth tokens once per request and forward cookies.
-    await supabase.auth.getUser();
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
   } catch {
     // Do not block navigation or log users out on transient auth-network errors.
+  }
+
+  // Protect internal authenticated routes from direct unauthenticated browser access
+  const isProtectedPath =
+    pathname.startsWith("/history") || pathname.startsWith("/pharmacist");
+
+  if (isProtectedPath && !user) {
+    const redirectUrl = new URL("/", request.url);
+    redirectUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(redirectUrl);
   }
 
   return supabaseResponse;

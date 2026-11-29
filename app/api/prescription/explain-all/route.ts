@@ -11,6 +11,7 @@ import { matchJanaushadhi } from "@/lib/janaushadhi";
 import {
   createAdminSupabaseClient,
   createRequestSupabaseClient,
+  getAuthenticatedUser,
 } from "@/lib/supabase-server";
 
 export async function POST(request: NextRequest) {
@@ -38,20 +39,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Optional user session so signed-in users get history saved
-  let authUserId: string | null = null;
-  const supabase = createRequestSupabaseClient(request);
-  if (supabase) {
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) authUserId = user.id;
-    } catch {
-      // Guest mode fallback
-    }
+  // Require authentication for multi-medicine explanation
+  const authUser = await getAuthenticatedUser(request);
+  if (!authUser) {
+    return NextResponse.json(
+      { error: "Authentication required. Please sign in to continue." },
+      { status: 401 }
+    );
   }
-  const supabaseAdmin = authUserId ? createAdminSupabaseClient() : null;
+  const authUserId = authUser.id;
+  const supabaseAdmin = createAdminSupabaseClient();
 
   const list = medicines
     .map((m) => m.trim())

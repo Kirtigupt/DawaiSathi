@@ -2,43 +2,73 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 
-type Tab = "pharmacy" | "doctor" | "janaushadhi";
-type LocationStatus = "requesting" | "granted" | "denied" | "unavailable";
+export type Tab = "pharmacy" | "hospital" | "clinic" | "doctor" | "janaushadhi";
+export type LocationStatus = "requesting" | "granted" | "denied" | "unavailable";
 
-const TAB_LABELS: Record<Tab, string> = {
-  pharmacy: "Pharmacies",
-  doctor: "Doctors",
-  janaushadhi: "Jan Aushadhi",
+export const TAB_CONFIG: Record<
+  Tab,
+  { label: string; resultLabel: string; icon: string; radiusKm: number }
+> = {
+  pharmacy: {
+    label: "Pharmacies",
+    resultLabel: "pharmacies",
+    icon: "💊",
+    radiusKm: 10,
+  },
+  hospital: {
+    label: "Hospitals",
+    resultLabel: "hospitals",
+    icon: "🏥",
+    radiusKm: 15,
+  },
+  clinic: {
+    label: "Clinics",
+    resultLabel: "clinics",
+    icon: "🩺",
+    radiusKm: 10,
+  },
+  doctor: {
+    label: "Doctors",
+    resultLabel: "doctors",
+    icon: "👨‍⚕️",
+    radiusKm: 10,
+  },
+  janaushadhi: {
+    label: "Jan Aushadhi",
+    resultLabel: "Jan Aushadhi Kendras",
+    icon: "🏛️",
+    radiusKm: 20,
+  },
 };
 
-const TAB_RESULT_LABELS: Record<Tab, string> = {
-  pharmacy: "pharmacies",
-  doctor: "doctors",
-  janaushadhi: "Jan Aushadhi Kendras",
-};
-
-const MAPS_SEARCH_TERMS: Record<Tab, string> = {
-  pharmacy: "pharmacy medical store",
-  doctor: "doctor clinic",
-  janaushadhi: "Jan Aushadhi Kendra",
-};
-
-interface Place {
+export interface Place {
+  id: string;
   name: string;
   address?: string | null;
-  rating: number | null;
+  category: string;
   distance: string;
-  open: boolean | null;
+  distanceKm?: number;
+  distanceMeters?: number;
+  coordinates?: { lat: number; lng: number };
+  phone?: string | null;
   mapsUrl: string;
+  osmMapUrl?: string;
 }
 
-function buildCoordMapsUrl(
+function buildDefaultMapUrl(
   coords: { lat: number; lng: number },
   tab: Tab
 ): string {
-  return `https://www.google.com/maps/search/${encodeURIComponent(
-    MAPS_SEARCH_TERMS[tab]
-  )}/@${coords.lat.toFixed(6)},${coords.lng.toFixed(6)},15z`;
+  const queryMap: Record<Tab, string> = {
+    pharmacy: "pharmacy medical store",
+    hospital: "hospital emergency",
+    clinic: "medical clinic",
+    doctor: "doctor clinic",
+    janaushadhi: "Jan Aushadhi Kendra",
+  };
+  return `https://www.openstreetmap.org/search?query=${encodeURIComponent(
+    queryMap[tab]
+  )}#map=14/${coords.lat.toFixed(6)}/${coords.lng.toFixed(6)}`;
 }
 
 export default function NearbyHelp() {
@@ -50,15 +80,19 @@ export default function NearbyHelp() {
   );
   const [results, setResults] = useState<Record<Tab, Place[] | null>>({
     pharmacy: null,
+    hospital: null,
+    clinic: null,
     doctor: null,
     janaushadhi: null,
   });
-  const [mapsSearchUrls, setMapsSearchUrls] = useState<
+  const [searchMapUrls, setSearchMapUrls] = useState<
     Partial<Record<Tab, string>>
   >({});
   const [apiConfigured, setApiConfigured] = useState(true);
   const [apiError, setApiError] = useState<Record<Tab, string | null>>({
     pharmacy: null,
+    hospital: null,
+    clinic: null,
     doctor: null,
     janaushadhi: null,
   });
@@ -93,8 +127,8 @@ export default function NearbyHelp() {
           setResults((prev) => ({ ...prev, [tab]: [] }));
           return;
         }
-        if (data.mapsSearchUrl) {
-          setMapsSearchUrls((prev) => ({ ...prev, [tab]: data.mapsSearchUrl }));
+        if (data.searchMapUrl) {
+          setSearchMapUrls((prev) => ({ ...prev, [tab]: data.searchMapUrl }));
         }
         if (data.configured === false) {
           setApiConfigured(false);
@@ -145,10 +179,22 @@ export default function NearbyHelp() {
         setCoords(freshCoords);
         setStatus("granted");
         setStatusDetail("");
-        // Clear any prior cached results so all tabs use the fresh coordinates
-        setResults({ pharmacy: null, doctor: null, janaushadhi: null });
-        setMapsSearchUrls({});
-        setApiError({ pharmacy: null, doctor: null, janaushadhi: null });
+        // Reset cached results for new coordinates
+        setResults({
+          pharmacy: null,
+          hospital: null,
+          clinic: null,
+          doctor: null,
+          janaushadhi: null,
+        });
+        setSearchMapUrls({});
+        setApiError({
+          pharmacy: null,
+          hospital: null,
+          clinic: null,
+          doctor: null,
+          janaushadhi: null,
+        });
         fetchResults(freshCoords, tabToLoad, true);
       },
       (err) => {
@@ -161,7 +207,7 @@ export default function NearbyHelp() {
         } else if (err.code === err.TIMEOUT) {
           setStatus("unavailable");
           setStatusDetail(
-            "Location request timed out. Please check your device GPS/network and retry."
+            "Location request timed out. Please check your GPS/network and retry."
           );
         } else {
           setStatus("unavailable");
@@ -176,10 +222,8 @@ export default function NearbyHelp() {
         maximumAge: 60000,
       }
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchResults]);
 
-  // Automatically request location when the user opens Nearby Help
   useEffect(() => {
     requestLocation("pharmacy");
   }, [requestLocation]);
@@ -188,20 +232,18 @@ export default function NearbyHelp() {
     setActiveTab(tab);
     if (status === "granted" && coords) {
       fetchResults(coords, tab);
-    } else if (status === "denied" || status === "unavailable") {
-      // Keep current location error state; user can click Retry Location explicitly
     }
   };
 
-  const tabLabel = TAB_RESULT_LABELS[activeTab];
-  const coordMapsUrl = coords
-    ? mapsSearchUrls[activeTab] || buildCoordMapsUrl(coords, activeTab)
+  const currentConfig = TAB_CONFIG[activeTab];
+  const activeMapUrl = coords
+    ? searchMapUrls[activeTab] || buildDefaultMapUrl(coords, activeTab)
     : null;
 
   const statusBadge = (() => {
     if (status === "requesting") {
       return {
-        label: "Loading location...",
+        label: "Detecting location...",
         dot: "#fbe2a7",
         bg: "rgba(251,226,167,0.1)",
         color: "#fbe2a7",
@@ -237,7 +279,7 @@ export default function NearbyHelp() {
 
   return (
     <div
-      className="rounded-2xl p-4"
+      className="rounded-2xl p-4 sm:p-5 transition-all"
       style={{
         background: "#12242e",
         border: "1px solid rgba(255,255,255,0.08)",
@@ -246,22 +288,35 @@ export default function NearbyHelp() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#a8bec9"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center"
+            style={{
+              background: "rgba(251,226,167,0.12)",
+              border: "1px solid rgba(251,226,167,0.25)",
+            }}
           >
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          <span className="text-sm font-medium" style={{ color: "#e2edf3" }}>
-            Nearby Medical Help
-          </span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#fbe2a7"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold" style={{ color: "#e2edf3" }}>
+              Nearby Healthcare Places
+            </h3>
+            <p className="text-[11px] text-muted">
+              Powered by Geoapify Places & OpenStreetMap
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -273,15 +328,15 @@ export default function NearbyHelp() {
           >
             Retry Location
           </button>
-          {coordMapsUrl && (
+          {activeMapUrl && (
             <a
-              href={coordMapsUrl}
+              href={activeMapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs hover:underline font-medium"
+              className="text-xs hover:underline font-medium inline-flex items-center gap-1"
               style={{ color: "#fbe2a7" }}
             >
-              Open Maps ↗
+              Search Area ↗
             </a>
           )}
         </div>
@@ -289,7 +344,7 @@ export default function NearbyHelp() {
 
       {/* Location status pill */}
       <div
-        className="mb-3 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs"
+        className="mb-3.5 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs"
         style={{
           background: statusBadge.bg,
           color: statusBadge.color,
@@ -305,45 +360,66 @@ export default function NearbyHelp() {
         <span className="truncate">{statusBadge.label}</span>
       </div>
 
-      {/* Tabs */}
+      {/* Category Tabs */}
       <div
-        className="flex gap-1 mb-3 p-1 rounded-xl"
+        className="flex gap-1.5 mb-3.5 p-1 rounded-xl overflow-x-auto no-scrollbar"
         style={{ background: "rgba(255,255,255,0.04)" }}
       >
-        {(["pharmacy", "doctor", "janaushadhi"] as Tab[]).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => handleTabClick(tab)}
-            className="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-all"
-            style={
-              activeTab === tab
-                ? { background: "rgba(251,226,167,0.16)", color: "#fbe2a7" }
-                : { color: "#6b8a9a" }
-            }
-          >
-            {TAB_LABELS[tab]}
-          </button>
-        ))}
+        {(
+          [
+            "pharmacy",
+            "hospital",
+            "clinic",
+            "doctor",
+            "janaushadhi",
+          ] as Tab[]
+        ).map((tab) => {
+          const cfg = TAB_CONFIG[tab];
+          const isSelected = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => handleTabClick(tab)}
+              className="flex-1 min-w-[90px] py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+              style={
+                isSelected
+                  ? {
+                      background: "rgba(251,226,167,0.18)",
+                      color: "#fbe2a7",
+                      border: "1px solid rgba(251,226,167,0.35)",
+                    }
+                  : {
+                      color: "#7e97a5",
+                      border: "1px solid transparent",
+                    }
+              }
+            >
+              <span>{cfg.icon}</span>
+              <span>{cfg.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* States */}
+      {/* State: Location Requesting */}
       {status === "requesting" && (
-        <div className="flex items-center justify-center gap-2 py-4">
-          <span className="w-3.5 h-3.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+        <div className="flex items-center justify-center gap-2 py-6">
+          <span className="w-4 h-4 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
           <p className="text-xs text-muted">
-            Detecting your current location...
+            Detecting your current coordinates...
           </p>
         </div>
       )}
 
+      {/* State: Location Denied / Unavailable */}
       {(status === "denied" || status === "unavailable") && (
-        <div className="flex flex-col items-center gap-2.5 py-3 px-2 text-center rounded-xl bg-white/[0.02] border border-white/5">
+        <div className="flex flex-col items-center gap-2.5 py-4 px-3 text-center rounded-xl bg-white/[0.02] border border-white/5">
           <p className="text-xs font-medium text-text-primary">
-            Nearby results cannot be verified without your location.
+            Nearby healthcare places require location access.
           </p>
           <p className="text-xs text-muted max-w-md leading-relaxed">
-            {statusDetail} You can retry location access or open Google Maps manually and search for your area.
+            {statusDetail} You can retry granting permission or open map search manually.
           </p>
           <div className="flex items-center gap-2 flex-wrap justify-center mt-1">
             <button
@@ -359,32 +435,33 @@ export default function NearbyHelp() {
               Retry Location
             </button>
             <a
-              href="https://www.google.com/maps"
+              href="https://www.openstreetmap.org"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs px-3.5 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary transition-colors"
             >
-              Open Google Maps manually ↗
+              Open Web Map ↗
             </a>
           </div>
         </div>
       )}
 
+      {/* State: Location Granted */}
       {status === "granted" && coords && (
         <>
           {fetching && results[activeTab] === null ? (
-            <div className="flex items-center justify-center gap-2 py-4">
-              <span className="w-3.5 h-3.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+            <div className="flex items-center justify-center gap-2 py-6">
+              <span className="w-4 h-4 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
               <p className="text-xs text-muted">
-                Searching nearby {tabLabel}...
+                Finding nearby {currentConfig.resultLabel} within {currentConfig.radiusKm} km...
               </p>
             </div>
           ) : apiError[activeTab] ? (
-            <div className="text-center py-3 space-y-2.5">
+            <div className="text-center py-4 space-y-2.5">
               <p className="text-xs text-danger/90">{apiError[activeTab]}</p>
-              {coordMapsUrl && (
+              {activeMapUrl && (
                 <a
-                  href={coordMapsUrl}
+                  href={activeMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block text-xs px-3.5 py-1.5 rounded-lg font-semibold"
@@ -394,19 +471,19 @@ export default function NearbyHelp() {
                     border: "1px solid rgba(251,226,167,0.25)",
                   }}
                 >
-                  Search {TAB_LABELS[activeTab]} near my coordinates ↗
+                  Search {currentConfig.label} on OpenStreetMap ↗
                 </a>
               )}
             </div>
           ) : !apiConfigured ? (
-            <div className="text-center py-3 px-2 space-y-2.5 rounded-xl bg-white/[0.02] border border-white/5">
+            <div className="text-center py-4 px-3 space-y-2.5 rounded-xl bg-white/[0.02] border border-white/5">
               <p className="text-xs text-text-secondary leading-relaxed">
-                Live in-app place listings require <code className="text-accent">GOOGLE_MAPS_API_KEY</code> on the server.
-                You can open Google Maps centered directly at your detected coordinates ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}):
+                Live in-app healthcare listings require <code className="text-accent font-mono text-[11px]">GEOAPIFY_API_KEY</code> on the server.
+                You can search directly around your coordinates ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}):
               </p>
-              {coordMapsUrl && (
+              {activeMapUrl && (
                 <a
-                  href={coordMapsUrl}
+                  href={activeMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block text-xs px-3.5 py-1.5 rounded-lg font-semibold"
@@ -416,19 +493,18 @@ export default function NearbyHelp() {
                     border: "1px solid rgba(251,226,167,0.28)",
                   }}
                 >
-                  Search {TAB_LABELS[activeTab]} at My Location ↗
+                  Search {currentConfig.label} Near Me ↗
                 </a>
               )}
             </div>
           ) : results[activeTab]?.length === 0 ? (
-            <div className="text-center py-3 space-y-2">
+            <div className="text-center py-4 space-y-2.5">
               <p className="text-xs text-muted">
-                No {tabLabel} found within{" "}
-                {activeTab === "janaushadhi" ? "20" : "10"} km of your coordinates.
+                No {currentConfig.resultLabel} found within {currentConfig.radiusKm} km of your location.
               </p>
-              {coordMapsUrl && (
+              {activeMapUrl && (
                 <a
-                  href={coordMapsUrl}
+                  href={activeMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-block text-xs px-3.5 py-1.5 rounded-lg font-semibold"
@@ -438,65 +514,93 @@ export default function NearbyHelp() {
                     border: "1px solid rgba(251,226,167,0.25)",
                   }}
                 >
-                  Search {TAB_LABELS[activeTab]} on Google Maps ↗
+                  Search wider area on OpenStreetMap ↗
                 </a>
               )}
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               {results[activeTab]?.map((place, i) => (
                 <div
-                  key={`${place.name}-${i}`}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl p-3"
+                  key={place.id || `${place.name}-${i}`}
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-3 sm:p-3.5 transition-colors"
                   style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.06)",
+                    background: "rgba(255,255,255,0.035)",
+                    border: "1px solid rgba(255,255,255,0.07)",
                   }}
                 >
                   <div className="min-w-0 flex-1">
-                    <p
-                      className="text-sm font-medium truncate"
-                      style={{ color: "#f0f8ff" }}
-                    >
-                      {place.name}
-                    </p>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs shrink-0">{currentConfig.icon}</span>
+                      <p
+                        className="text-sm font-semibold truncate"
+                        style={{ color: "#f0f8ff" }}
+                        title={place.name}
+                      >
+                        {place.name}
+                      </p>
+                    </div>
+
                     {place.address && (
-                      <p className="text-[11px] text-muted mt-0.5 line-clamp-2">
+                      <p className="text-[11px] text-muted line-clamp-2 leading-relaxed">
                         {place.address}
                       </p>
                     )}
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1">
-                      <span className="text-xs text-text-secondary">
-                        {place.distance}
+
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <span
+                        className="text-[11px] px-2 py-0.5 rounded-md font-medium inline-flex items-center gap-1"
+                        style={{
+                          background: "rgba(251,226,167,0.1)",
+                          color: "#fbe2a7",
+                          border: "1px solid rgba(251,226,167,0.2)",
+                        }}
+                      >
+                        📍 {place.distance}
                       </span>
-                      {place.rating !== null && (
-                        <span className="text-xs" style={{ color: "#fbe2a7" }}>
-                          ★ {place.rating}
-                        </span>
-                      )}
-                      {place.open !== null && (
-                        <span
-                          className="text-xs font-medium"
-                          style={{ color: place.open ? "#4ade80" : "#f87171" }}
+
+                      {place.phone && (
+                        <a
+                          href={`tel:${place.phone}`}
+                          className="text-[11px] px-2 py-0.5 rounded-md font-medium inline-flex items-center gap-1 hover:underline"
+                          style={{
+                            background: "rgba(74,222,128,0.1)",
+                            color: "#86efac",
+                            border: "1px solid rgba(74,222,128,0.25)",
+                          }}
                         >
-                          {place.open ? "Open now" : "Closed"}
-                        </span>
+                          📞 {place.phone}
+                        </a>
                       )}
                     </div>
                   </div>
-                  <a
-                    href={place.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 text-xs px-3 py-1.5 rounded-lg text-center transition-opacity hover:opacity-85 font-medium"
-                    style={{
-                      background: "rgba(251,226,167,0.1)",
-                      color: "#fbe2a7",
-                      border: "1px solid rgba(251,226,167,0.2)",
-                    }}
-                  >
-                    Directions ↗
-                  </a>
+
+                  <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                    <a
+                      href={place.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs px-3 py-1.5 rounded-lg text-center font-medium transition-all hover:brightness-110 shadow-sm"
+                      style={{
+                        background: "rgba(251,226,167,0.15)",
+                        color: "#fbe2a7",
+                        border: "1px solid rgba(251,226,167,0.3)",
+                      }}
+                    >
+                      Directions ↗
+                    </a>
+                    {place.osmMapUrl && (
+                      <a
+                        href={place.osmMapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs px-2.5 py-1.5 rounded-lg text-center font-medium border border-border text-text-secondary hover:text-text-primary hover:border-accent/30 transition-colors"
+                        title="View on OpenStreetMap"
+                      >
+                        OSM ↗
+                      </a>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

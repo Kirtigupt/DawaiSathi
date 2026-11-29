@@ -8,9 +8,20 @@ interface AuthModalProps {
   onClose: () => void;
   onSuccess: () => void;
   initialError?: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  showFeaturesList?: boolean;
 }
 
-export default function AuthModal({ onClose, initialError = "" }: AuthModalProps) {
+export default function AuthModal({
+  onClose,
+  initialError = "",
+  title = "Sign in to DawaiSathi",
+  subtitle = "Sync your medicine history & pharmacist chats",
+  badge,
+  showFeaturesList = false,
+}: AuthModalProps) {
   const { supabase } = useAuth();
   const supabaseReady = isSupabaseConfigured();
   const [phone, setPhone] = useState("");
@@ -116,23 +127,45 @@ export default function AuthModal({ onClose, initialError = "" }: AuthModalProps
         className="bg-surface border border-border rounded-2xl w-full max-w-sm p-6 animate-slide-up shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-start justify-between mb-4">
           <div>
-            <h2 className="text-text-primary font-semibold text-lg">
-              Sign in to DawaiSathi
+            {badge && (
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/30 text-accent text-[11px] font-medium mb-1.5">
+                {badge}
+              </span>
+            )}
+            <h2 className="text-text-primary font-semibold text-lg leading-snug">
+              {title}
             </h2>
-            <p className="text-text-secondary text-sm mt-1">
-              Sync your medicine history &amp; pharmacist chats
+            <p className="text-text-secondary text-xs sm:text-sm mt-1 leading-relaxed">
+              {subtitle}
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="text-muted hover:text-text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-2"
+            className="text-muted hover:text-text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-2 shrink-0 ml-2"
           >
             ✕
           </button>
         </div>
+
+        {showFeaturesList && (
+          <div className="bg-surface-2/60 border border-border/70 rounded-xl p-3 mb-4 space-y-1.5 text-xs text-text-secondary">
+            <div className="flex items-center gap-2 text-text-primary font-medium">
+              <span className="text-accent">✨</span> Unlimited AI medicine explanations
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-accent">📷</span> Prescription &amp; packaging photo scanner
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-accent">📜</span> Synced search history on all devices
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-accent">👨‍⚕️</span> Free verified pharmacist callbacks
+            </div>
+          </div>
+        )}
 
         <div className="mb-4">
           <label className="block text-text-secondary text-xs font-medium mb-1.5">
@@ -184,6 +217,14 @@ export default function AuthModal({ onClose, initialError = "" }: AuthModalProps
             />
           </svg>
           {loading ? "Redirecting to Google…" : "Continue with Google"}
+        </button>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full text-center py-2 text-xs text-text-secondary hover:text-text-primary transition-colors mt-1"
+        >
+          Continue viewing current result
         </button>
 
         {!supabaseReady && !error && (
