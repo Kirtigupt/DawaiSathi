@@ -2,7 +2,6 @@
 
 import { useState, useRef, useCallback } from "react";
 import LanguageSelector from "@/components/LanguageSelector";
-import { saveGuestHistoryItem } from "@/lib/guest-history";
 import type { Language } from "@/types";
 
 type ResultStatus = "loading" | "done" | "error";
@@ -54,11 +53,7 @@ function renderContent(content: string) {
 function SkeletonCard({ medicine }: { medicine: string }) {
   return (
     <div
-      className="rounded-2xl p-6"
-      style={{
-        background: "#12242e",
-        border: "1px solid rgba(255,255,255,0.07)",
-      }}
+      className="rounded-2xl p-6 bg-surface border border-border shadow-sm"
     >
       <p className="text-sm font-semibold mb-2" style={{ color: "#fbe2a7" }}>
         {medicine}
@@ -102,27 +97,18 @@ function ResultCard({
   if (result.status === "error") {
     return (
       <div
-        className="rounded-2xl p-6"
-        style={{
-          background: "#12242e",
-          border: "1px solid rgba(239,68,68,0.28)",
-        }}
+        className="rounded-2xl p-6 bg-surface border border-danger/30 shadow-sm"
       >
-        <p className="text-sm font-semibold mb-2" style={{ color: "#fbe2a7" }}>
+        <p className="text-sm font-semibold mb-2 text-accent">
           {result.medicine}
         </p>
-        <p className="text-xs mb-4" style={{ color: "#a8bec9" }}>
+        <p className="text-xs mb-4 text-text-secondary">
           Could not get explanation for this medicine.
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="text-xs px-3.5 py-1.5 rounded-full transition-all"
-          style={{
-            background: "rgba(251,226,167,0.12)",
-            color: "#fbe2a7",
-            border: "1px solid rgba(251,226,167,0.25)",
-          }}
+          className="text-xs px-3.5 py-1.5 rounded-full transition-all bg-accent/10 text-accent border border-accent/25 hover:bg-accent/20"
         >
           Retry
         </button>
@@ -132,11 +118,7 @@ function ResultCard({
 
   return (
     <div
-      className="rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
-      style={{
-        background: "#12242e",
-        border: "1px solid rgba(255,255,255,0.07)",
-      }}
+      className="rounded-2xl p-5 sm:p-6 flex flex-col justify-between bg-surface border border-border shadow-sm"
     >
       <div>
         {/* Header */}
@@ -402,14 +384,6 @@ export default function PrescriptionTab({
           try {
             const data = JSON.parse(line.slice(6));
             if (data.type === "result") {
-              if (!isSignedIn) {
-                saveGuestHistoryItem({
-                  medicine_name: data.medicine,
-                  language,
-                  explanation_text: data.explanation,
-                  generic_name: data.generic_name,
-                });
-              }
               setResults((prev) => {
                 const next = [...prev];
                 const idx =
@@ -752,12 +726,7 @@ export default function PrescriptionTab({
         <div className="grid sm:grid-cols-2 gap-5">
           {/* Left: preview */}
           <div
-            className="rounded-2xl overflow-hidden flex flex-col items-center justify-center p-3"
-            style={{
-              background: "#12242e",
-              border: "1px solid rgba(255,255,255,0.07)",
-              minHeight: 260,
-            }}
+            className="rounded-2xl overflow-hidden flex flex-col items-center justify-center p-3 bg-surface border border-border min-h-[260px] shadow-sm"
           >
             {imagePreviewUrl && (
               // eslint-disable-next-line @next/next/no-img-element

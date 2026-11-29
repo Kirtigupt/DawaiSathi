@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import AuthModal from "@/components/AuthModal";
 import { useAuth } from "@/components/AuthProvider";
+import ThemeToggle from "@/components/ThemeToggle";
+import WalkthroughModal from "@/components/WalkthroughModal";
 import type { Language } from "@/types";
 
 function useScrollReveal() {
@@ -155,8 +157,10 @@ function SectionLabel({ children }: { children: string }) {
 
 export default function LandingPage({
   onEnter,
+  onOpenTour,
 }: {
   onEnter: (opts?: { language?: Language; medicine?: string; tab?: "explain" | "prescription" | "generics" }) => void;
+  onOpenTour?: () => void;
 }) {
   const router = useRouter();
   const { user: navUser, authLoading, signOut } = useAuth();
@@ -166,6 +170,7 @@ export default function LandingPage({
   const [parallaxY, setParallaxY] = useState(0);
   const [showNavMenu, setShowNavMenu] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [showTour, setShowTour] = useState(false);
   const [authError, setAuthError] = useState("");
   const navMenuRef = useRef<HTMLDivElement>(null);
   useScrollReveal();
@@ -214,80 +219,79 @@ export default function LandingPage({
   const marqueeItems = [...MEDICINE_WORDS, ...MEDICINE_WORDS];
 
   return (
-    <div style={{ backgroundColor: "#0d1c24", color: "#f0f8ff" }}>
+    <div className="bg-background text-text-primary min-h-screen">
       {/* Scroll progress bar */}
       <div
         className="fixed top-0 left-0 z-[200] h-[2px] pointer-events-none"
         style={{
           width: `${scrollProgress * 100}%`,
-          background: "linear-gradient(to right, #fbe2a7, #4ade80)",
-          boxShadow: "0 0 8px rgba(251,226,167,0.5)",
+          background: "linear-gradient(to right, #f59e0b, #10b981)",
+          boxShadow: "0 0 8px rgba(245,158,11,0.5)",
         }}
       />
 
       {/* STICKY NAVBAR */}
       <nav
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 sm:px-10 py-4 transition-all duration-300"
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 sm:px-10 py-3.5 transition-all duration-300"
         style={
           scrolled
             ? {
-                background: "rgba(13,28,36,0.92)",
+                background: "var(--header-bg)",
                 backdropFilter: "blur(14px)",
-                borderBottom: "1px solid rgba(255,255,255,0.07)",
+                borderBottom: "1px solid var(--border)",
               }
             : {}
         }
       >
         <div className="flex items-center gap-2">
-          <span className="text-base">💊</span>
-          <span
-            className="font-bold text-sm tracking-wide"
-            style={{ color: "#f0f8ff" }}
-          >
+          <span className="text-xl">💊</span>
+          <span className="font-bold text-base tracking-wide text-text-primary">
             DawaiSathi
           </span>
-          <span className="text-xs hidden xs:inline text-accent/70">
+          <span className="text-xs hidden xs:inline text-accent/80 font-medium">
             दवाई साथी
           </span>
         </div>
 
-        <div
-          className="hidden sm:flex items-center gap-7 text-sm"
-          style={{ color: "#a8bec9" }}
-        >
+        <div className="hidden sm:flex items-center gap-6 text-sm text-text-secondary">
           <a
             href="#how-it-works"
-            className="hover:text-white transition-colors text-inherit no-underline"
-            style={{ color: "inherit", textDecoration: "none" }}
+            className="hover:text-text-primary transition-colors no-underline"
           >
             How it works
           </a>
           <a
             href="#languages"
-            className="hover:text-white transition-colors text-inherit no-underline"
-            style={{ color: "inherit", textDecoration: "none" }}
+            className="hover:text-text-primary transition-colors no-underline"
           >
             Languages
           </a>
           <button
             type="button"
             onClick={() => onEnter({ tab: "generics" })}
-            className="hover:text-white transition-colors text-inherit bg-transparent border-0 cursor-pointer p-0"
-            style={{ color: "inherit", background: "none", border: "none" }}
+            className="hover:text-text-primary transition-colors bg-transparent border-0 cursor-pointer p-0"
           >
             Jan Aushadhi
           </button>
           <button
             type="button"
             onClick={() => router.push("/history")}
-            className="hover:text-white transition-colors text-inherit bg-transparent border-0 cursor-pointer p-0"
-            style={{ color: "inherit", background: "none", border: "none" }}
+            className="hover:text-text-primary transition-colors bg-transparent border-0 cursor-pointer p-0"
           >
             History
           </button>
+          <button
+            type="button"
+            onClick={() => (onOpenTour ? onOpenTour() : setShowTour(true))}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 transition-all cursor-pointer shadow-sm"
+          >
+            <span>✨</span> Quick Tour
+          </button>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
+          <ThemeToggle showLabel />
+
           {!authLoading &&
             (navUser ? (
             <div className="relative" ref={navMenuRef}>
@@ -302,36 +306,21 @@ export default function LandingPage({
                     src={navUser.avatar_url}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="w-7 h-7 rounded-full object-cover"
+                    className="w-7 h-7 rounded-full object-cover border border-border"
                   />
                 ) : (
-                  <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold"
-                    style={{
-                      background: "rgba(251,226,167,0.15)",
-                      color: "#fbe2a7",
-                    }}
-                  >
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold bg-accent/20 text-accent border border-accent/30">
                     {(navUser.name || "U")[0].toUpperCase()}
                   </div>
                 )}
-                <span
-                  className="text-sm hidden sm:block"
-                  style={{ color: "#a8bec9" }}
-                >
+                <span className="text-sm hidden sm:block text-text-secondary">
                   {navUser.name?.split(" ")[0] || ""}
                 </span>
               </button>
               {showNavMenu && (
-                <div
-                  className="absolute right-0 top-full mt-2 w-56 rounded-xl border py-1 z-50 shadow-xl"
-                  style={{
-                    background: "#12242e",
-                    borderColor: "rgba(255,255,255,0.1)",
-                  }}
-                >
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface py-1 z-50 shadow-xl">
                   {(navUser.name || navUser.email) && (
-                    <div className="px-4 py-2 border-b border-white/10">
+                    <div className="px-4 py-2 border-b border-border/80">
                       {navUser.name && (
                         <p className="text-xs font-semibold text-text-primary truncate">
                           {navUser.name}
@@ -350,7 +339,7 @@ export default function LandingPage({
                       setShowNavMenu(false);
                       onEnter({ language: selectedLang });
                     }}
-                    className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2"
+                    className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
                   >
                     Open App
                   </button>
@@ -360,7 +349,7 @@ export default function LandingPage({
                       setShowNavMenu(false);
                       router.push("/history");
                     }}
-                    className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2"
+                    className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
                   >
                     My History
                   </button>
@@ -412,60 +401,43 @@ export default function LandingPage({
             "url('/background/dawaisathi_minimalist_background.png')",
           backgroundSize: "cover",
           backgroundPosition: `50% ${-parallaxY * 0.3}px`,
-          backgroundColor: "#0d1c24",
         }}
       >
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
           style={{
             background:
-              "linear-gradient(to bottom, rgba(13,28,36,0.2) 0%, transparent 34%, rgba(13,28,36,0.86) 55%, #0d1c24 73%)",
+              "linear-gradient(to bottom, transparent 0%, var(--background) 82%)",
             zIndex: 1,
           }}
         />
 
-        <div className="h-[34vh] sm:h-[38vh]" style={{ zIndex: 2 }} />
+        <div className="h-[28vh] sm:h-[34vh]" style={{ zIndex: 2 }} />
 
         <main
           className="relative flex flex-col items-center px-6 pb-16 text-center"
           style={{ zIndex: 2 }}
         >
-          <div
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-6"
-            style={{
-              border: "1px solid rgba(74,222,128,0.28)",
-              background: "rgba(13,28,36,0.65)",
-              backdropFilter: "blur(8px)",
-            }}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: "#4ade80" }}
-            />
-            <span
-              className="text-xs font-medium tracking-widest uppercase"
-              style={{ color: "#a8bec9" }}
-            >
-              AI-POWERED · 100% FREE FOR PATIENTS
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-sm shadow-sm">
+            <span className="w-2 h-2 rounded-full animate-pulse bg-emerald-500" />
+            <span className="text-xs font-semibold tracking-wider uppercase text-emerald-600 dark:text-emerald-400">
+              Free · Verified Medical AI · 11 Indian Languages
             </span>
           </div>
 
           <h1
-            className="font-bold leading-tight mb-4 max-w-3xl"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", color: "#f0f8ff" }}
+            className="font-extrabold leading-tight mb-4 max-w-3xl text-text-primary"
+            style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)" }}
           >
             Understand Your Medicine
             <br />
-            In Your Language
+            <span className="bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 dark:from-amber-300 dark:via-amber-400 dark:to-emerald-400 bg-clip-text text-transparent">
+              In Your Everyday Language
+            </span>
           </h1>
 
-          <p
-            className="text-base mb-7 max-w-lg leading-relaxed"
-            style={{ color: "#a8bec9" }}
-          >
-            No medical jargon. No English required. Snap a strip or prescription
-            to get clear explanations, cheaper Jan Aushadhi generics, and nearby
-            help.
+          <p className="text-base sm:text-lg mb-7 max-w-xl leading-relaxed text-text-secondary font-normal">
+            No medical jargon. No English required. Snap a photo of your tablet strip or prescription to get clear dosages, food guidelines, side effects, and cheap Jan Aushadhi generic alternatives.
           </p>
 
           {/* Language pills */}
@@ -475,20 +447,11 @@ export default function LandingPage({
                 key={lang.key}
                 type="button"
                 onClick={() => setSelectedLang(lang.key)}
-                className="text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all"
-                style={
+                className={`text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all border ${
                   selectedLang === lang.key
-                    ? {
-                        border: "1px solid rgba(251,226,167,0.6)",
-                        color: "#fbe2a7",
-                        background: "rgba(251,226,167,0.12)",
-                      }
-                    : {
-                        border: "1px solid rgba(255,255,255,0.12)",
-                        color: "#a8bec9",
-                        background: "rgba(13,28,36,0.4)",
-                      }
-                }
+                    ? "border-accent text-slate-900 bg-accent font-semibold shadow-md"
+                    : "border-border bg-surface text-text-secondary hover:border-accent/50 hover:text-text-primary hover:bg-surface-2"
+                }`}
               >
                 {lang.label}
               </button>
@@ -496,20 +459,14 @@ export default function LandingPage({
           </div>
 
           {/* Primary CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
+          <div className="flex flex-wrap items-center justify-center gap-3.5 mb-6">
             <button
               type="button"
               onClick={() => onEnter({ language: selectedLang })}
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-200 active:scale-95"
-              style={{
-                background: "linear-gradient(135deg, #fbe2a7 0%, #f0d090 100%)",
-                color: "#0d1c24",
-                boxShadow:
-                  "0 0 40px rgba(251,226,167,0.3), 0 4px 20px rgba(0,0,0,0.4)",
-              }}
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-bold text-base transition-all duration-200 active:scale-95 shadow-lg bg-accent text-slate-900 hover:opacity-95"
             >
               <span>Explain My Medicine</span>
-              <span style={{ opacity: 0.7 }}>→</span>
+              <span className="opacity-80">→</span>
             </button>
 
             <button
@@ -517,20 +474,23 @@ export default function LandingPage({
               onClick={() =>
                 onEnter({ language: selectedLang, tab: "prescription" })
               }
-              className="inline-flex items-center gap-2 px-6 py-4 rounded-2xl font-semibold text-sm sm:text-base transition-all active:scale-95"
-              style={{
-                background: "rgba(255,255,255,0.06)",
-                color: "#f0f8ff",
-                border: "1px solid rgba(255,255,255,0.14)",
-              }}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm sm:text-base transition-all active:scale-95 bg-surface text-text-primary border border-border hover:bg-surface-2 shadow-sm"
             >
-              Scan Prescription
+              <span>📷</span> Scan Prescription
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (onOpenTour ? onOpenTour() : setShowTour(true))}
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-sm sm:text-base transition-all active:scale-95 bg-surface-2 text-text-primary border border-border hover:border-accent/40 shadow-sm"
+            >
+              <span>💡</span> Take 1-Min Tour
             </button>
           </div>
 
           {/* Quick-try medicine chips */}
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-muted">Try instant example:</span>
+            <span className="text-muted font-medium">Try instant example:</span>
             {QUICK_EXAMPLES.map((med) => (
               <button
                 key={med}
@@ -538,9 +498,9 @@ export default function LandingPage({
                 onClick={() =>
                   onEnter({ language: selectedLang, medicine: med })
                 }
-                className="px-3 py-1 rounded-full transition-colors border border-white/10 text-text-secondary hover:border-accent/40 hover:text-accent bg-surface/60"
+                className="px-3.5 py-1.5 rounded-full transition-all border border-border text-text-secondary hover:border-accent hover:text-accent bg-surface shadow-sm active:scale-95"
               >
-                {med}
+                💊 {med}
               </button>
             ))}
           </div>
@@ -548,14 +508,8 @@ export default function LandingPage({
       </section>
 
       {/* STATS BAR */}
-      <section
-        style={{
-          background: "#0e2030",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
+      <section className="bg-surface-2/70 border-y border-border py-10">
+        <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
           {[
             { countTo: 11, suffix: "", display: null, label: "Indian Languages" },
             {
@@ -569,11 +523,8 @@ export default function LandingPage({
           ].map(({ countTo, suffix, display, label }, i) => (
             <div key={label} data-reveal data-delay={String(i + 1)}>
               <p
-                className="font-bold mb-1"
-                style={{
-                  fontSize: "clamp(1.6rem, 3vw, 2.2rem)",
-                  color: "#fbe2a7",
-                }}
+                className="font-extrabold mb-1 text-accent"
+                style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}
               >
                 {countTo !== null ? (
                   <CountUp value={countTo} suffix={suffix} />
@@ -1047,6 +998,12 @@ export default function LandingPage({
           initialError={authError}
         />
       )}
+
+      <WalkthroughModal
+        isOpen={showTour}
+        onClose={() => setShowTour(false)}
+        onComplete={() => onEnter({ tab: "explain" })}
+      />
     </div>
   );
 }

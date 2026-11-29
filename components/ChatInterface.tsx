@@ -229,13 +229,7 @@ export default function ChatInterface({
     <div className="flex flex-col flex-1" style={{ minHeight: "480px" }}>
       {/* Medicine summary header bar */}
       {medicineName && !isEmpty && (
-        <div
-          className="mt-4 mb-2 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2"
-          style={{
-            background: "rgba(18,36,46,0.75)",
-            border: "1px solid rgba(255,255,255,0.07)",
-          }}
-        >
+        <div className="mt-4 mb-2 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-surface border border-border shadow-sm">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-bold text-text-primary">
@@ -320,21 +314,12 @@ export default function ChatInterface({
               msg.role === "assistant" ? (
                 <div
                   key={i}
-                  className="flex items-start gap-3 rounded-2xl p-4"
-                  style={{
-                    background: "rgba(18,36,46,0.55)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
+                  className="flex items-start gap-3 rounded-2xl p-4 bg-surface border border-border shadow-sm"
                 >
                   <AssistantAvatar />
                   <div className="flex-1 min-w-0">
                     <div
-                      className="font-devanagari"
-                      style={{
-                        color: "rgba(255,255,255,0.92)",
-                        fontSize: "15px",
-                        lineHeight: "1.75",
-                      }}
+                      className="font-devanagari text-text-primary text-[15px] leading-relaxed"
                     >
                       {msg.content ? (
                         <>
@@ -348,9 +333,8 @@ export default function ChatInterface({
                           {[0, 150, 300].map((d) => (
                             <span
                               key={d}
-                              className="w-1.5 h-1.5 rounded-full animate-bounce"
+                              className="w-1.5 h-1.5 rounded-full animate-bounce bg-accent/60"
                               style={{
-                                background: "rgba(251,226,167,0.65)",
                                 animationDelay: `${d}ms`,
                               }}
                             />
@@ -359,16 +343,11 @@ export default function ChatInterface({
                       ) : null}
                     </div>
                     {msg.content && !(isStreaming && i === messages.length - 1) && (
-                      <div className="flex items-center justify-end mt-3 pt-2 border-t border-white/5">
+                      <div className="flex items-center justify-end mt-3 pt-2 border-t border-border/60">
                         <button
                           type="button"
                           onClick={() => handleCopy(msg.content, i)}
-                          className="text-[11px] px-2.5 py-1 rounded-lg transition-colors"
-                          style={{
-                            background: "rgba(255,255,255,0.04)",
-                            color: copiedIndex === i ? "#4ade80" : "#8ba6b5",
-                            border: "1px solid rgba(255,255,255,0.08)",
-                          }}
+                          className="text-[11px] px-2.5 py-1 rounded-lg transition-colors bg-surface-2 border border-border text-text-secondary hover:text-text-primary"
                         >
                           {copiedIndex === i ? "✓ Copied" : "Copy"}
                         </button>
@@ -378,14 +357,7 @@ export default function ChatInterface({
                 </div>
               ) : (
                 <div key={i} className="flex justify-end">
-                  <div
-                    className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm leading-relaxed"
-                    style={{
-                      background: "rgba(251,226,167,0.12)",
-                      border: "1px solid rgba(251,226,167,0.22)",
-                      color: "#f0f8ff",
-                    }}
-                  >
+                  <div className="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm text-sm leading-relaxed bg-accent/20 border border-accent/40 text-text-primary shadow-sm font-medium">
                     {msg.content}
                   </div>
                 </div>
@@ -597,7 +569,7 @@ export default function ChatInterface({
       )}
 
       {/* Sticky Mobile-Friendly Input area */}
-      <div className="sticky bottom-0 z-30 pt-2 pb-3 px-1 sm:px-0 bg-[#0d1c24]/95 backdrop-blur-md border-t border-border/40 sm:border-t-0 sm:bg-transparent sm:backdrop-blur-none mt-auto">
+      <div className="sticky bottom-0 z-30 pt-2 pb-3 px-1 sm:px-0 bg-background/95 backdrop-blur-md border-t border-border/40 sm:border-t-0 sm:bg-transparent sm:backdrop-blur-none mt-auto">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -605,13 +577,7 @@ export default function ChatInterface({
           }}
           className="w-full"
         >
-          <div
-            className="flex items-end gap-2.5 sm:gap-3 rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 focus-within:border-accent/40 transition-colors shadow-lg shadow-black/20"
-            style={{
-              background: "rgba(18, 36, 46, 0.95)",
-              border: "1px solid rgba(255,255,255,0.12)",
-            }}
-          >
+          <div className="flex items-end gap-2.5 sm:gap-3 rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 focus-within:border-accent transition-colors shadow-lg bg-surface border border-border">
             <textarea
               ref={inputRef}
               value={input}

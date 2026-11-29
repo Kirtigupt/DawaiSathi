@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Bright / Light Theme */
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --accent: #d97706;
+  --accent-dim: #b45309;
+  --accent-glow: rgba(217, 119, 6, 0.15);
+  --blush: #f43f5e;
+  --blush-dim: #e11d48;
+  --blush-glow: rgba(244, 63, 94, 0.12);
+  --muted: #64748b;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --border: #e2e8f0;
+  --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --header-bg: rgba(248, 250, 252, 0.92);
+}
+
+:root[data-theme="dark"],
+.dark {
+  /* Dark Theme */
+  --background: #0d1c24;
+  --surface: #12242e;
+  --surface-2: #1a3040;
+  --surface-3: #223f54;
+  --accent: #fbe2a7;
+  --accent-dim: #c9a96e;
+  --accent-glow: rgba(251, 226, 167, 0.15);
+  --blush: #f3e3ea;
+  --blush-dim: #d4b8c4;
+  --blush-glow: rgba(243, 227, 234, 0.12);
+  --muted: #6b8a9a;
+  --text-primary: #f0f8ff;
+  --text-secondary: #a8bec9;
+  --border: #1e3a4a;
+  --card-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.35);
+  --header-bg: rgba(13, 28, 36, 0.92);
+}
+
 * {
   box-sizing: border-box;
   padding: 0;
@@ -12,9 +53,10 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
-  background-color: #0d1c24;
-  color: #f0f8ff;
+  background-color: var(--background);
+  color: var(--text-primary);
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Custom scrollbar */
@@ -22,14 +64,14 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0d1c24;
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e3a4a;
+  background: var(--border);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2a4d61;
+  background: var(--muted);
 }
 
 /* Focus styles */
@@ -121,9 +163,10 @@ body {
 
 /* App page header blur */
 .app-header {
-  background: rgba(13, 28, 36, 0.88);
+  background: var(--header-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
 }
 
 /* App section entry animation */
@@ -137,8 +180,10 @@ body {
 
 /* App card surface */
 .app-card {
-  background: rgba(18, 36, 46, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 20px;
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }

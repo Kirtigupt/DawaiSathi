@@ -8,7 +8,6 @@ import {
   normalizeLanguage,
 } from "@/lib/ai";
 import { getAuthenticatedUser } from "@/lib/supabase-server";
-import { parseGuestSession } from "@/lib/guest-session-server";
 
 function buildSystemPrompt(language: Language, medicineName?: string): string {
   const lang = LANGUAGE_NAMES[language];
@@ -34,13 +33,10 @@ If asked an unrelated question, politely refuse in ${lang} and redirect to medic
 export async function POST(request: NextRequest) {
   const user = await getAuthenticatedUser(request);
   if (!user) {
-    const guestSession = parseGuestSession(request);
-    if (!guestSession || guestSession.count === 0) {
-      return NextResponse.json(
-        { error: "Please search a medicine first or sign in to chat." },
-        { status: 401 }
-      );
-    }
+    return NextResponse.json(
+      { error: "Authentication required. Please sign in with Google to chat." },
+      { status: 401 }
+    );
   }
 
   const SARVAM_API_KEY = process.env.SARVAM_API_KEY;

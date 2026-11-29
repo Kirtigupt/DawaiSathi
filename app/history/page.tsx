@@ -5,11 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import ExplanationCard from "@/components/ExplanationCard";
 import HistoryList from "@/components/HistoryList";
-import {
-  clearGuestHistory,
-  deleteGuestHistoryItem,
-  getGuestHistory,
-} from "@/lib/guest-history";
+import ThemeToggle from "@/components/ThemeToggle";
 import { LANGUAGE_LABELS, type Explanation, type Language } from "@/types";
 
 export default function HistoryPage() {
@@ -18,7 +14,6 @@ export default function HistoryPage() {
   const [explanations, setExplanations] = useState<Explanation[]>([]);
   const [selected, setSelected] = useState<Explanation | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isGuest, setIsGuest] = useState(false);
   const [search, setSearch] = useState("");
   const [langFilter, setLangFilter] = useState<string>("all");
   const [error, setError] = useState("");
@@ -29,8 +24,7 @@ export default function HistoryPage() {
     try {
       const res = await fetch("/api/history", { cache: "no-store" });
       if (res.status === 401) {
-        setIsGuest(true);
-        setExplanations(getGuestHistory());
+        setError("Please sign in to view your history.");
         return;
       }
       if (!res.ok) {
@@ -38,11 +32,9 @@ export default function HistoryPage() {
         return;
       }
       const data = await res.json();
-      setIsGuest(false);
       setExplanations(data.explanations || []);
     } catch {
-      setIsGuest(true);
-      setExplanations(getGuestHistory());
+      setError("Failed to load history");
     } finally {
       setLoading(false);
     }
@@ -59,12 +51,6 @@ export default function HistoryPage() {
   }, [authLoading, user, fetchHistory, router]);
 
   const handleDelete = async (id: string) => {
-    if (isGuest) {
-      const next = deleteGuestHistoryItem(id);
-      setExplanations(next);
-      if (selected?.id === id) setSelected(null);
-      return;
-    }
     try {
       const res = await fetch(`/api/history?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
@@ -79,12 +65,6 @@ export default function HistoryPage() {
   };
 
   const handleClearAll = async () => {
-    if (isGuest) {
-      clearGuestHistory();
-      setExplanations([]);
-      setSelected(null);
-      return;
-    }
     try {
       const res = await fetch("/api/history?all=true", { method: "DELETE" });
       if (res.ok) {
@@ -145,47 +125,27 @@ export default function HistoryPage() {
                 Medicine History
               </h1>
               <p className="text-muted text-xs">
-                पिछली दवाइयाँ ·{" "}
-                {isGuest ? "Saved on this device" : "Synced to your account"}
+                पिछली दवाइयाँ · Synced to your account
               </p>
             </div>
           </div>
 
-          {explanations.length > 0 && !selected && (
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="text-xs text-muted hover:text-danger transition-colors px-2.5 py-1 rounded-lg border border-border/60"
-            >
-              Clear all
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <ThemeToggle showLabel />
+            {explanations.length > 0 && !selected && (
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="text-xs text-muted hover:text-danger transition-colors px-2.5 py-1 rounded-lg border border-border/60"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-6">
-        {isGuest && !loading && (
-          <div
-            className="mb-4 rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs"
-            style={{
-              background: "rgba(251,226,167,0.06)",
-              border: "1px solid rgba(251,226,167,0.2)",
-              color: "#d4c391",
-            }}
-          >
-            <span>
-              Showing explanations saved in this browser. Sign in to sync across devices.
-            </span>
-            <button
-              type="button"
-              onClick={() => router.push("/?auth=required")}
-              className="shrink-0 font-semibold text-accent hover:underline"
-            >
-              Sign in
-            </button>
-          </div>
-        )}
-
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (

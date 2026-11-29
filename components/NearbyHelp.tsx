@@ -402,7 +402,7 @@ export default function NearbyHelp() {
 
       {/* State: Location Denied / Unavailable */}
       {(status === "denied" || status === "unavailable") && (
-        <div className="flex flex-col items-center gap-2.5 py-4 px-3 text-center rounded-xl bg-white/[0.02] border border-white/5">
+        <div className="flex flex-col items-center gap-2.5 py-4 px-3 text-center rounded-xl bg-surface-2 border border-border">
           <p className="text-xs font-medium text-text-primary">
             Nearby healthcare places require location access.
           </p>
@@ -468,7 +468,7 @@ export default function NearbyHelp() {
               )}
             </div>
           ) : !apiConfigured ? (
-            <div className="text-center py-4 px-3 space-y-2.5 rounded-xl bg-white/[0.02] border border-white/5">
+            <div className="text-center py-4 px-3 space-y-2.5 rounded-xl bg-surface-2 border border-border">
               <p className="text-xs text-text-secondary leading-relaxed">
                 Live in-app healthcare listings require <code className="text-accent font-mono text-[11px]">GEOAPIFY_API_KEY</code> on the server.
                 You can search directly around your coordinates ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}):
@@ -517,18 +517,13 @@ export default function NearbyHelp() {
               {results[activeTab]?.map((place, i) => (
                 <div
                   key={place.id || `${place.name}-${i}`}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-3 sm:p-3.5 transition-colors"
-                  style={{
-                    background: "rgba(255,255,255,0.035)",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                  }}
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-3 sm:p-3.5 transition-colors bg-surface-2/70 border border-border hover:border-accent/40 shadow-sm"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs shrink-0">{currentConfig.icon}</span>
                       <p
-                        className="text-sm font-semibold truncate"
-                        style={{ color: "#f0f8ff" }}
+                        className="text-sm font-semibold truncate text-text-primary"
                         title={place.name}
                       >
                         {place.name}

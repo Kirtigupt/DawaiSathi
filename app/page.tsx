@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { saveGuestHistoryItem } from "@/lib/guest-history";
 import AuthModal from "@/components/AuthModal";
 import ImageUpload from "@/components/ImageUpload";
 import LanguageSelector from "@/components/LanguageSelector";
@@ -15,17 +14,12 @@ import LandingPage from "@/components/LandingPage";
 import PrescriptionTab from "@/components/PrescriptionTab";
 import JanaushadhiLookup from "@/components/JanaushadhiLookup";
 import PharmacistModal from "@/components/PharmacistModal";
+import ThemeToggle from "@/components/ThemeToggle";
+import WalkthroughModal from "@/components/WalkthroughModal";
+import NearbyHelp from "@/components/NearbyHelp";
 import type { Language, UserProfile } from "@/types";
 import { LANGUAGE_LABELS } from "@/types";
 import { track } from "@/lib/posthog";
-import {
-  canGuestSearch,
-  clearPendingGuestSearch,
-  getGuestIndicator,
-  getPendingGuestSearch,
-  recordGuestSearch,
-  setPendingGuestSearch,
-} from "@/lib/guest-tracker";
 
 function toTitleCase(s: string) {
   return s
@@ -35,9 +29,9 @@ function toTitleCase(s: string) {
 }
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
-type AppTab = "explain" | "prescription" | "generics";
+type AppTab = "explain" | "prescription" | "generics" | "nearby";
 
-const QUICK_EXAMPLES = ["Dolo 650", "Augmentin 625", "Pan-D", "Metformin"];
+const QUICK_EXAMPLES = ["Dolo 650", "Augmentin 625", "Pan-D", "Metformin 500"];
 
 function AppTool({
   onGoHome,
@@ -70,6 +64,7 @@ function AppTool({
     explanation: string;
   } | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showTour, setShowTour] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const [medicineName, setMedicineName] = useState(initialMedicine);
@@ -161,20 +156,17 @@ function AppTool({
       return;
     }
 
-    // Client-side 2-search limit for unauthenticated guests
-    if (!user && medInput) {
-      if (!canGuestSearch(medInput)) {
-        setPendingGuestSearch({ medicine: medInput, language, tab: "explain" });
-        setAuthModalConfig({
-          title: "You've explored 2 medicines for free!",
-          subtitle:
-            "Create an account to continue exploring medicines, save your medicine history, and unlock all DawaiSathi features.",
-          badge: "Free limit reached (2/2 searches)",
-          showFeaturesList: true,
-        });
-        setShowAuth(true);
-        return;
-      }
+    // Require authentication
+    if (!user) {
+      setAuthModalConfig({
+        title: "Sign in to DawaiSathi",
+        subtitle:
+          "Sign in with Google to explore medicines, get explanations in your language, and save your search history.",
+        badge: "Authentication Required",
+        showFeaturesList: true,
+      });
+      setShowAuth(true);
+      return;
     }
 
     if (overrideMedicine) setMedicineName(overrideMedicine);
@@ -208,13 +200,12 @@ function AppTool({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        if (res.status === 403 && data.limitReached) {
-          setPendingGuestSearch({ medicine: medInput, language, tab: "explain" });
+        if (res.status === 401) {
           setAuthModalConfig({
-            title: "You've explored 2 medicines for free!",
+            title: "Sign in to DawaiSathi",
             subtitle:
-              "Create an account to continue exploring medicines, save your medicine history, and unlock all DawaiSathi features.",
-            badge: "Free limit reached (2/2 searches)",
+              "Sign in with Google to explore medicines, get explanations in your language, and save your search history.",
+            badge: "Authentication Required",
             showFeaturesList: true,
           });
           setShowAuth(true);
@@ -278,19 +269,6 @@ function AppTool({
                 source: imageBase64 ? "photo" : "typed",
               });
 
-              if (!user) {
-                recordGuestSearch(resolvedMedicine);
-              }
-
-              if (!data.saved && explanationAccum.current) {
-                saveGuestHistoryItem({
-                  medicine_name: resolvedMedicine,
-                  language,
-                  explanation_text: explanationAccum.current,
-                  generic_name: resolvedGeneric,
-                });
-              }
-
               const initialMsg: ChatMsg = {
                 role: "assistant",
                 content: explanationAccum.current,
@@ -324,15 +302,7 @@ function AppTool({
   const handleAuthSuccess = async () => {
     setShowAuth(false);
     await refreshProfile();
-    const pending = getPendingGuestSearch();
-    if (pending?.medicine) {
-      clearPendingGuestSearch();
-      setMedicineName(pending.medicine);
-      if (pending.language) setLanguage(pending.language as Language);
-      handleSubmit(pending.medicine);
-    } else {
-      router.replace("/");
-    }
+    router.replace("/");
   };
 
   const displayMedicine = toTitleCase(extractedMedicine || medicineName);
@@ -379,11 +349,22 @@ function AppTool({
 
             <button
               type="button"
+              onClick={() => setShowTour(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 transition-all cursor-pointer shadow-sm"
+              title="Take quick interactive tour"
+            >
+              <span>✨</span> <span className="hidden xs:inline">Quick Guide</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => router.push("/history")}
-              className="text-xs px-3 py-1.5 rounded-full border border-border/60 hover:border-border transition-all text-text-secondary hover:text-text-primary hidden sm:inline-flex"
+              className="text-xs px-3 py-1.5 rounded-full border border-border/80 hover:border-border transition-all text-text-secondary hover:text-text-primary hidden sm:inline-flex"
             >
               History
             </button>
+
+            <ThemeToggle showLabel />
 
             {!authLoading &&
               (user ? (
@@ -391,7 +372,7 @@ function AppTool({
                   <button
                     type="button"
                     onClick={() => setShowUserMenu((v) => !v)}
-                    className="flex items-center gap-2 rounded-full hover:opacity-85 transition-opacity pl-1 pr-2 py-1 border border-border/50 bg-surface/60"
+                    className="flex items-center gap-2 rounded-full hover:opacity-85 transition-opacity pl-1 pr-2 py-1 border border-border bg-surface shadow-sm"
                   >
                     {user.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -399,16 +380,10 @@ function AppTool({
                         src={user.avatar_url}
                         alt=""
                         referrerPolicy="no-referrer"
-                        className="w-6 h-6 rounded-full object-cover"
+                        className="w-6 h-6 rounded-full object-cover border border-border"
                       />
                     ) : (
-                      <div
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold"
-                        style={{
-                          background: "rgba(251,226,167,0.15)",
-                          color: "#fbe2a7",
-                        }}
-                      >
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-accent/20 text-accent border border-accent/30">
                         {(user.name || "U")[0].toUpperCase()}
                       </div>
                     )}
@@ -417,12 +392,9 @@ function AppTool({
                     </span>
                   </button>
                   {showUserMenu && (
-                    <div
-                      className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border/70 py-1 z-50 shadow-xl"
-                      style={{ background: "#12242e" }}
-                    >
+                    <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-surface py-1 z-50 shadow-xl">
                       {(user.name || user.email) && (
-                        <div className="px-4 py-2 border-b border-white/10">
+                        <div className="px-4 py-2 border-b border-border/80">
                           {user.name && (
                             <p className="text-xs font-semibold text-text-primary truncate">
                               {user.name}
@@ -466,7 +438,7 @@ function AppTool({
                             setShowUserMenu(false);
                             router.push("/pharmacist");
                           }}
-                          className="w-full text-left px-4 py-2 text-xs text-emerald-400 hover:bg-surface-2 transition-colors"
+                          className="w-full text-left px-4 py-2 text-xs text-emerald-500 hover:bg-surface-2 transition-colors"
                         >
                           Pharmacist Portal
                         </button>
@@ -488,8 +460,7 @@ function AppTool({
                 <button
                   type="button"
                   onClick={() => setShowAuth(true)}
-                  className="text-xs font-medium px-3.5 py-1.5 rounded-full border border-accent/35 hover:border-accent/70 transition-all"
-                  style={{ color: "#fbe2a7" }}
+                  className="text-xs font-medium px-3.5 py-1.5 rounded-full border border-accent/40 hover:border-accent text-accent bg-accent/10 transition-all"
                 >
                   Sign in
                 </button>
@@ -509,18 +480,13 @@ function AppTool({
         {/* Mode Tabs */}
         {!showChat && !isLoading && (
           <div className="flex justify-center pt-5">
-            <div
-              className="flex items-center gap-1 p-1 rounded-xl flex-wrap justify-center"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
+            <div className="flex items-center gap-1.5 p-1.5 rounded-2xl flex-wrap justify-center bg-surface-2 border border-border shadow-sm">
               {(
                 [
-                  { id: "explain", label: "Explain Medicine" },
-                  { id: "prescription", label: "Scan Prescription" },
-                  { id: "generics", label: "Jan Aushadhi Prices" },
+                  { id: "explain", label: "🔍 Explain Medicine" },
+                  { id: "prescription", label: "📸 Scan Prescription" },
+                  { id: "generics", label: "💰 Jan Aushadhi Prices" },
+                  { id: "nearby", label: "📍 Nearby Healthcare" },
                 ] as { id: AppTab; label: string }[]
               ).map((tab) => (
                 <button
@@ -540,15 +506,11 @@ function AppTool({
                     }
                     setActiveTab(tab.id);
                   }}
-                  className="text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-lg transition-all font-medium"
-                  style={
+                  className={`text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl transition-all font-semibold flex items-center gap-1.5 ${
                     activeTab === tab.id
-                      ? {
-                          background: "rgba(251,226,167,0.16)",
-                          color: "#fbe2a7",
-                        }
-                      : { color: "#8ba6b5" }
-                  }
+                      ? "bg-accent text-slate-900 shadow-md font-bold scale-[1.02]"
+                      : "text-text-secondary hover:text-text-primary hover:bg-surface"
+                  }`}
                 >
                   {tab.label}
                 </button>
@@ -584,6 +546,28 @@ function AppTool({
           />
         )}
 
+        {/* Nearby healthcare tab */}
+        {activeTab === "nearby" && !showChat && (
+          <div className="flex-1 flex flex-col py-6 px-4 max-w-4xl mx-auto w-full gap-5 app-section">
+            <div className="app-card">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-3 border-b border-border">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-text-primary">
+                    📍 Nearby Healthcare Places
+                  </h2>
+                  <p className="text-xs text-text-secondary mt-0.5">
+                    Find Jan Aushadhi Kendras, pharmacies, clinics, and hospitals around you
+                  </p>
+                </div>
+                <span className="text-[11px] font-medium px-2.5 py-1 rounded-full w-fit bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  Live Location Search
+                </span>
+              </div>
+              <NearbyHelp />
+            </div>
+          </div>
+        )}
+
         {/* Explain Medicine form */}
         {activeTab === "explain" && !showChat && !isLoading && (
           <div className="flex-1 flex flex-col items-center justify-center py-6 gap-3">
@@ -594,11 +578,36 @@ function AppTool({
             )}
 
             <div
-              className="app-section app-card w-full max-w-[680px] flex flex-col gap-4"
+              className="app-section app-card w-full max-w-[680px] flex flex-col gap-4 shadow-lg"
               style={{ animationDelay: "0.05s" }}
             >
+              {/* Friendly card header */}
+              <div className="flex items-center justify-between pb-3 border-b border-border/80">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-xl shrink-0">
+                    🩺
+                  </div>
+                  <div>
+                    <h2 className="text-sm sm:text-base font-bold text-text-primary">
+                      Search &amp; Understand Medicine
+                    </h2>
+                    <p className="text-xs text-text-secondary">
+                      Type brand name, active salt, or photograph tablet strip
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowTour(true)}
+                  className="text-xs text-accent hover:underline flex items-center gap-1 font-medium bg-accent/10 border border-accent/30 rounded-full px-2.5 py-1"
+                >
+                  <span>💡</span> Guide
+                </button>
+              </div>
+
               <div>
-                <div className="flex items-center gap-2 border-b border-border/70 pb-3 focus-within:border-accent/60 transition-colors">
+                <div className="flex items-center gap-2.5 bg-surface-2 border border-border rounded-xl px-3.5 py-2.5 focus-within:border-accent transition-all">
+                  <span className="text-base text-muted">🔍</span>
                   <input
                     type="text"
                     value={medicineName}
@@ -609,7 +618,7 @@ function AppTool({
                     onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
                     placeholder="Type medicine name — e.g. Paracetamol, Dolo 650, Metformin..."
                     disabled={isLoading}
-                    className="flex-1 bg-transparent text-text-primary placeholder-muted/60 focus:outline-none text-sm"
+                    className="flex-1 bg-transparent text-text-primary placeholder:text-muted/70 focus:outline-none text-sm"
                   />
                   {medicineName && (
                     <button
@@ -624,32 +633,26 @@ function AppTool({
 
                 {/* Quick examples */}
                 <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                  <span className="text-[11px] text-muted">Popular:</span>
+                  <span className="text-[11px] text-muted font-medium">Popular:</span>
                   {QUICK_EXAMPLES.map((med) => (
                     <button
                       key={med}
                       type="button"
                       onClick={() => setMedicineName(med)}
-                      className="text-[11px] px-2.5 py-0.5 rounded-full border border-white/10 text-text-secondary hover:border-accent/40 hover:text-accent transition-colors"
+                      className="text-[11px] px-2.5 py-0.5 rounded-full border border-border text-text-secondary hover:border-accent hover:text-accent bg-surface-2/80 transition-all active:scale-95 shadow-sm"
                     >
-                      {med}
+                      💊 {med}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <div
-                  className="flex-1 h-px"
-                  style={{ background: "rgba(255,255,255,0.06)" }}
-                />
-                <span className="text-muted/60 text-[11px] tracking-widest">
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-muted text-[11px] font-semibold tracking-wider">
                   OR PHOTOGRAPH PACKAGING
                 </span>
-                <div
-                  className="flex-1 h-px"
-                  style={{ background: "rgba(255,255,255,0.06)" }}
-                />
+                <div className="flex-1 h-px bg-border" />
               </div>
 
               <ImageUpload
@@ -672,16 +675,10 @@ function AppTool({
                 type="button"
                 onClick={() => handleSubmit()}
                 disabled={!canSubmit}
-                className="w-full rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.99]"
-                style={{
-                  height: "52px",
-                  background: "#fbe2a7",
-                  color: "#0d1c24",
-                  opacity: canSubmit ? 1 : 0.4,
-                  cursor: canSubmit ? "pointer" : "not-allowed",
-                }}
+                className="w-full h-12 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.99] bg-accent text-slate-900 shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                Explain Medicine
+                <span>Explain Medicine</span>
+                <span>✨</span>
               </button>
 
               {!user && !authLoading && (
@@ -843,6 +840,11 @@ function AppTool({
           explanation={pharmacistContext.explanation}
         />
       )}
+
+      <WalkthroughModal
+        isOpen={showTour}
+        onClose={() => setShowTour(false)}
+      />
     </div>
   );
 }
@@ -856,6 +858,7 @@ function HomeContent() {
   const paramMed = searchParams.get("medicine") || "";
   const paramLang = (searchParams.get("lang") as Language | null) || "hindi";
 
+  const [showGlobalTour, setShowGlobalTour] = useState(false);
   const [showApp, setShowApp] = useState(
     Boolean(paramTab || paramMed || searchParams.get("auth") === "required")
   );
@@ -882,20 +885,6 @@ function HomeContent() {
     prevUserRef.current = user;
   }, [user]);
 
-  useEffect(() => {
-    if (user) {
-      const pending = getPendingGuestSearch();
-      if (pending?.medicine) {
-        setAppConfig({
-          tab: "explain",
-          language: (pending.language as Language) || "hindi",
-          medicine: pending.medicine,
-        });
-        setShowApp(true);
-      }
-    }
-  }, [user]);
-
   // 1. Loading state: verify Supabase session before rendering content
   if (authLoading) {
     return (
@@ -919,32 +908,39 @@ function HomeContent() {
 
   return (
     <>
-      {/* 1. Underlying DawaiSathi Website (always preserved) */}
-      {showApp ? (
-        <AppTool
-          onGoHome={() => setShowApp(false)}
-          initialTab={appConfig.tab}
-          initialLanguage={appConfig.language}
-          initialMedicine={appConfig.medicine}
-        />
-      ) : (
-        <LandingPage
-          onEnter={(opts) => {
-            setAppConfig({
-              tab: opts?.tab ?? "explain",
-              language: opts?.language ?? "hindi",
-              medicine: opts?.medicine ?? "",
-            });
-            setShowApp(true);
-          }}
-        />
-      )}
+      {/* 1. Underlying DawaiSathi Website (blurred when unauthenticated) */}
+      <div className={showInitialAuthModal ? "filter blur-sm pointer-events-none select-none transition-all duration-300" : ""}>
+        {showApp ? (
+          <AppTool
+            onGoHome={() => setShowApp(false)}
+            initialTab={appConfig.tab}
+            initialLanguage={appConfig.language}
+            initialMedicine={appConfig.medicine}
+          />
+        ) : (
+          <LandingPage
+            onOpenTour={() => setShowGlobalTour(true)}
+            onEnter={(opts) => {
+              if (!user) {
+                return;
+              }
+              setAppConfig({
+                tab: opts?.tab ?? "explain",
+                language: opts?.language ?? "hindi",
+                medicine: opts?.medicine ?? "",
+              });
+              setShowApp(true);
+            }}
+          />
+        )}
+      </div>
 
       {/* 2. Login/Signup Modal on top with subtle overlay/blur */}
       {showInitialAuthModal && (
         <AuthModal
           onClose={() => {}}
           onSuccess={() => {}}
+          onOpenTour={() => setShowGlobalTour(true)}
           initialError={authErrorParam}
           title="Sign in to DawaiSathi"
           subtitle="Understand your medicine in everyday words across 11 Indian languages"
@@ -953,6 +949,12 @@ function HomeContent() {
           canDismiss={false}
         />
       )}
+
+      {/* 3. Global Interactive Walkthrough Modal (unblurred, above everything) */}
+      <WalkthroughModal
+        isOpen={showGlobalTour}
+        onClose={() => setShowGlobalTour(false)}
+      />
     </>
   );
 }

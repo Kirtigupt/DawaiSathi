@@ -3,10 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { getAuthCallbackUrl, isSupabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface AuthModalProps {
   onClose: () => void;
   onSuccess?: () => void;
+  onOpenTour?: () => void;
   initialError?: string;
   title?: string;
   subtitle?: string;
@@ -17,6 +19,7 @@ interface AuthModalProps {
 
 export default function AuthModal({
   onClose,
+  onOpenTour,
   initialError = "",
   title = "Sign in to DawaiSathi",
   subtitle = "Sync your medicine history & pharmacist chats",
@@ -64,7 +67,7 @@ export default function AuthModal({
   const handleGoogleSignIn = async () => {
     if (!supabase) {
       setError(
-        "Google Sign-In is not configured in this environment. You can continue using all medicine features as a guest."
+        "Google Sign-In is not configured in this environment. Please verify authentication settings."
       );
       return;
     }
@@ -134,26 +137,29 @@ export default function AuthModal({
         <div className="flex items-start justify-between mb-4">
           <div>
             {badge && (
-              <span className="inline-block px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/30 text-accent text-[11px] font-medium mb-1.5">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/30 text-accent text-[11px] font-semibold mb-1.5">
                 {badge}
               </span>
             )}
-            <h2 className="text-text-primary font-semibold text-lg leading-snug">
+            <h2 className="text-text-primary font-bold text-lg leading-snug">
               {title}
             </h2>
             <p className="text-text-secondary text-xs sm:text-sm mt-1 leading-relaxed">
               {subtitle}
             </p>
           </div>
-          {canDismiss && (
-            <button
-              onClick={onClose}
-              aria-label="Close sign in dialog"
-              className="text-muted hover:text-text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-2 shrink-0 ml-2"
-            >
-              ✕
-            </button>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0 ml-2">
+            <ThemeToggle />
+            {canDismiss && (
+              <button
+                onClick={onClose}
+                aria-label="Close sign in dialog"
+                className="text-muted hover:text-text-primary transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-2 shrink-0"
+              >
+                ✕
+              </button>
+            )}
+          </div>
         </div>
 
         {showFeaturesList && (
@@ -224,6 +230,16 @@ export default function AuthModal({
           </svg>
           {loading ? "Redirecting to Google…" : "Continue with Google"}
         </button>
+
+        {onOpenTour && (
+          <button
+            type="button"
+            onClick={onOpenTour}
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-accent hover:underline cursor-pointer mt-2 rounded-xl bg-accent/10 hover:bg-accent/15 border border-accent/25 transition-all"
+          >
+            <span>💡</span> Take a quick 1-min interactive tour
+          </button>
+        )}
 
         {canDismiss && (
           <button

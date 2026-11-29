@@ -14,12 +14,6 @@ import {
   createRequestSupabaseClient,
   getAuthenticatedUser,
 } from "@/lib/supabase-server";
-import {
-  GUEST_COOKIE_NAME,
-  GUEST_SEARCH_LIMIT,
-  appendGuestSearch,
-  verifyGuestCanSearch,
-} from "@/lib/guest-session-server";
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,8 +50,17 @@ export async function POST(request: NextRequest) {
     } = body;
     const language = normalizeLanguage(rawLanguage);
 
-    // Check optional authenticated user session
+    // Require authenticated user session
     const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json(
+        {
+          error:
+            "Authentication required. Please sign in with Google to explain medicines.",
+        },
+        { status: 401 }
+      );
+    }
 
     let finalMedicineName = (medicine_name || "").trim();
 
@@ -87,33 +90,6 @@ export async function POST(request: NextRequest) {
         { error: "Medicine name or photo is required." },
         { status: 400 }
       );
-    }
-
-    // Server-side guest limit enforcement: max 2 free medicine searches
-    let guestCookieToSet: string | null = null;
-    let guestSearchesCount = 0;
-
-    if (!authUser) {
-      const guestCheck = verifyGuestCanSearch(request, finalMedicineName);
-      if (!guestCheck.allowed) {
-        return NextResponse.json(
-          {
-            error:
-              "You've explored 2 medicines for free! Create an account to continue exploring medicines, save your medicine history, and unlock all DawaiSathi features.",
-            limitReached: true,
-            guestSearchesUsed: guestCheck.count,
-            guestLimit: GUEST_SEARCH_LIMIT,
-          },
-          { status: 403 }
-        );
-      }
-
-      const { updatedSession, cookieValue } = appendGuestSearch(
-        guestCheck.session,
-        finalMedicineName
-      );
-      guestCookieToSet = cookieValue;
-      guestSearchesCount = updatedSession.count;
     }
 
     const encoder = new TextEncoder();
@@ -240,9 +216,6 @@ export async function POST(request: NextRequest) {
             saved,
             explanation_id: explanationId,
             generic_name: genericName,
-            guest: !authUser,
-            guestSearchesUsed: !authUser ? guestSearchesCount : undefined,
-            guestLimit: GUEST_SEARCH_LIMIT,
           });
           controller.close();
         } catch (error) {
@@ -254,19 +227,12 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const responseHeaders: Record<string, string> = {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    };
-    if (guestCookieToSet) {
-      responseHeaders[
-        "Set-Cookie"
-      ] = `${GUEST_COOKIE_NAME}=${guestCookieToSet}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
-    }
-
     return new Response(stream, {
-      headers: responseHeaders,
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
     });
   } catch (error) {
     console.error("Explain API error:", error);

@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: ["class", '[data-theme="dark"]'],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,21 +10,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Color palette: #12242e (dark navy bg), #fbe2a7 (warm gold accent), #f3e3ea (blush secondary)
-        background: "#0d1c24",
-        surface: "#12242e",
-        "surface-2": "#1a3040",
-        accent: "#fbe2a7",
-        "accent-dim": "#c9a96e",
-        "accent-glow": "rgba(251, 226, 167, 0.15)",
-        blush: "#f3e3ea",
-        "blush-dim": "#d4b8c4",
-        "blush-glow": "rgba(243, 227, 234, 0.12)",
-        muted: "#6b8a9a",
-        "text-primary": "#f0f8ff",
-        "text-secondary": "#a8bec9",
-        border: "#1e3a4a",
-        danger: "#f87171",
+        background: "var(--background)",
+        surface: "var(--surface)",
+        "surface-2": "var(--surface-2)",
+        "surface-3": "var(--surface-3)",
+        accent: "var(--accent)",
+        "accent-dim": "var(--accent-dim)",
+        "accent-glow": "var(--accent-glow)",
+        blush: "var(--blush)",
+        "blush-dim": "var(--blush-dim)",
+        "blush-glow": "var(--blush-glow)",
+        muted: "var(--muted)",
+        "text-primary": "var(--text-primary)",
+        "text-secondary": "var(--text-secondary)",
+        border: "var(--border)",
+        danger: "#ef4444",
       },
       fontFamily: {
         sans: ["Noto Sans", "system-ui", "sans-serif"],

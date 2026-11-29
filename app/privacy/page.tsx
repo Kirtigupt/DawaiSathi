@@ -27,14 +27,14 @@ export default function PrivacyPage() {
             <p className="mb-3">When you use DawaiSathi, we collect only the information needed to run the service:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li><strong style={{ color: "#f0f8ff" }}>Google Account Email &amp; Name</strong> — collected if you choose to sign in with Google to sync history or request pharmacist consultations.</li>
-              <li><strong style={{ color: "#f0f8ff" }}>Medicine Search History</strong> — medicine names and selected languages are stored locally in your browser (for guests) or in your account (when signed in) to provide the History feature.</li>
+              <li><strong style={{ color: "#f0f8ff" }}>Medicine Search History</strong> — medicine names and selected languages are stored securely in your account to provide the History feature.</li>
               <li><strong style={{ color: "#f0f8ff" }}>Phone Number (Optional)</strong> — collected only if you request a free pharmacist callback.</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-base font-semibold mb-3" style={{ color: "#f0f8ff" }}>2. How Your Data Is Stored</h2>
-            <p>Account data is stored securely in <strong style={{ color: "#f0f8ff" }}>Supabase</strong> with Row Level Security enabled and encryption at rest and in transit. Guest history stays strictly on your own device.</p>
+            <p>Account data is stored securely in <strong style={{ color: "#f0f8ff" }}>Supabase</strong> with Row Level Security enabled and encryption at rest and in transit.</p>
           </section>
 
           <section>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold mb-3" style={{ color: "#f0f8ff" }}>4. Data Sharing</h2>
             <p className="mb-3"><strong style={{ color: "#f0f8ff" }}>We do not sell your personal data to third parties.</strong> Data is only shared with:</p>
             <ul className="list-disc pl-5 space-y-2">
-              <li><strong style={{ color: "#f0f8ff" }}>Google</strong> — for optional OAuth 2.0 sign-in and Gemini AI medicine explanation processing.</li>
+              <li><strong style={{ color: "#f0f8ff" }}>Google</strong> — for OAuth 2.0 sign-in and Gemini AI medicine explanation processing.</li>
               <li><strong style={{ color: "#f0f8ff" }}>Sarvam AI</strong> — for Indian-language follow-up chat responses when configured.</li>
             </ul>
           </section>
