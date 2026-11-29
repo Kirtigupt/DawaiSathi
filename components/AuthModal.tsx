@@ -242,12 +242,9 @@ export default function AuthModal({
             <button
               type="button"
               onClick={onContinueAsGuest}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent font-semibold text-sm transition-all shadow-sm active:scale-[0.99]"
+              className="w-full flex items-center justify-center py-3 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent font-semibold text-sm transition-all shadow-sm active:scale-[0.99]"
             >
-              <span>Continue as Guest</span>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30">
-                2 Free Searches
-              </span>
+              Continue as Guest
             </button>
           </>
         )}

@@ -363,15 +363,12 @@ export default function LoginScreen({
                         type="button"
                         onClick={onContinueAsGuest}
                         disabled={loading}
-                        className="w-full min-h-[48px] flex items-center justify-center gap-2.5 bg-surface-2 hover:bg-surface-2/80 text-text-primary font-medium text-sm py-3 px-4 rounded-xl transition-all duration-150 border border-border hover:border-accent/40 active:scale-[0.99] group"
+                        className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-surface-2 hover:bg-surface-2/80 text-text-primary font-medium text-sm py-3 px-4 rounded-xl transition-all duration-150 border border-border hover:border-accent/40 active:scale-[0.99] group"
                       >
                         <span className="text-accent text-base group-hover:scale-110 transition-transform">
                           ✨
                         </span>
                         <span>Continue as Guest</span>
-                        <span className="text-[11px] text-accent/90 bg-accent/10 px-2 py-0.5 rounded-full border border-accent/20 font-normal">
-                          2 Free Searches
-                        </span>
                       </button>
                     </>
                   )}
