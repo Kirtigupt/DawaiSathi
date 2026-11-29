@@ -64,14 +64,6 @@ function AppTool({
     badge?: string;
     showFeaturesList?: boolean;
   }>({});
-  const [guestIndicator, setGuestIndicator] = useState(() => getGuestIndicator());
-
-  useEffect(() => {
-    const handleGuestChange = () => setGuestIndicator(getGuestIndicator());
-    window.addEventListener("dawai_guest_state_change", handleGuestChange);
-    return () =>
-      window.removeEventListener("dawai_guest_state_change", handleGuestChange);
-  }, []);
   const [pharmacistContext, setPharmacistContext] = useState<{
     medicineName: string;
     language: Language;
@@ -288,7 +280,6 @@ function AppTool({
 
               if (!user) {
                 recordGuestSearch(resolvedMedicine);
-                setGuestIndicator(getGuestIndicator());
               }
 
               if (!data.saved && explanationAccum.current) {
@@ -599,24 +590,11 @@ function AppTool({
         {/* Explain Medicine form */}
         {activeTab === "explain" && !showChat && !isLoading && (
           <div className="flex-1 flex flex-col items-center justify-center py-6 gap-3">
-            <div className="w-full max-w-[680px]">
-              <UsageBar
-                savedCount={user?.explanation_count}
-                isGuest={!user}
-                guestUsed={guestIndicator.used}
-                guestLimit={guestIndicator.limit}
-                onSignInClick={() => {
-                  setAuthModalConfig({
-                    title: "Sign in to DawaiSathi",
-                    subtitle:
-                      "Sync your medicine history and unlock unlimited searches",
-                    badge: "Free Account",
-                    showFeaturesList: true,
-                  });
-                  setShowAuth(true);
-                }}
-              />
-            </div>
+            {user && (
+              <div className="w-full max-w-[680px]">
+                <UsageBar savedCount={user?.explanation_count} />
+              </div>
+            )}
 
             <div
               className="app-section app-card w-full max-w-[680px] flex flex-col gap-4"
