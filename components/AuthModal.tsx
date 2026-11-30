@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { getAuthCallbackUrl, isSupabaseConfigured } from "@/lib/supabase";
-import { useAuth } from "@/components/AuthProvider";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import ThemeToggle from "@/components/ThemeToggle";
 
 interface AuthModalProps {
@@ -27,7 +26,6 @@ export default function AuthModal({
   showFeaturesList = false,
   canDismiss = true,
 }: AuthModalProps) {
-  const { supabase } = useAuth();
   const supabaseReady = isSupabaseConfigured();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,7 +63,7 @@ export default function AuthModal({
   const phoneInvalid = cleanDigits.length > 0 && cleanDigits.length !== 10;
 
   const handleGoogleSignIn = async () => {
-    if (!supabase) {
+    if (!supabaseReady) {
       setError(
         "Google Sign-In is not configured in this environment. Please verify authentication settings."
       );
@@ -94,28 +92,10 @@ export default function AuthModal({
         localStorage.removeItem("pendingPhone");
       }
 
-      const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: getAuthCallbackUrl(),
-          queryParams: {
-            prompt: "select_account",
-          },
-        },
-      });
-
-      if (oauthErr) {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        setError(oauthErr.message);
-        setLoading(false);
-        return;
-      }
-
-      if (!data?.url) {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        setError("Could not obtain Google sign-in URL. Please try again.");
-        setLoading(false);
-      }
+      // Initiate PKCE OAuth on the server so the code verifier cookie is set
+      // atomically via Set-Cookie on the redirect response and guaranteed to
+      // match the server callback route.
+      window.location.assign("/auth/login");
     } catch {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setError("Could not start Google sign-in. Please try again.");

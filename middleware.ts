@@ -30,8 +30,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(callbackUrl);
   }
 
-  // 3. Never intercept the OAuth PKCE callback route; it owns code exchange & session cookies.
-  if (pathname.startsWith("/auth/callback")) {
+  // 3. Never intercept the OAuth PKCE login/callback routes; they own PKCE & session cookies.
+  if (pathname.startsWith("/auth/")) {
     return NextResponse.next();
   }
 
