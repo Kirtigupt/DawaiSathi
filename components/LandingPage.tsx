@@ -7,6 +7,8 @@ import { useAuth } from "@/components/AuthProvider";
 import ThemeToggle from "@/components/ThemeToggle";
 import WalkthroughModal from "@/components/WalkthroughModal";
 import type { Language } from "@/types";
+import type { SiteLanguage } from "@/lib/ui-translations";
+import { UI_TRANSLATIONS } from "@/lib/ui-translations";
 
 function useScrollReveal() {
   useEffect(() => {
@@ -158,13 +160,34 @@ function SectionLabel({ children }: { children: string }) {
 export default function LandingPage({
   onEnter,
   onOpenTour,
+  siteLanguage = "english",
+  onSiteLanguageChange,
 }: {
-  onEnter: (opts?: { language?: Language; medicine?: string; tab?: "explain" | "prescription" | "generics" }) => void;
+  onEnter: (opts?: { language?: Language; medicine?: string; tab?: "explain" | "prescription" | "generics" | "nearby" }) => void;
   onOpenTour?: () => void;
+  siteLanguage?: SiteLanguage;
+  onSiteLanguageChange?: (lang: SiteLanguage) => void;
 }) {
   const router = useRouter();
   const { user: navUser, authLoading, signOut } = useAuth();
-  const [selectedLang, setSelectedLang] = useState<Language>("hindi");
+  const [siteLang, setSiteLang] = useState<SiteLanguage>(siteLanguage);
+  const [selectedLang, setSelectedLang] = useState<Language>(siteLanguage === "hindi" ? "hindi" : "english");
+
+  useEffect(() => {
+    if (siteLanguage) {
+      setSiteLang(siteLanguage);
+      if (siteLanguage === "hindi") setSelectedLang("hindi");
+    }
+  }, [siteLanguage]);
+
+  const handleSiteLangChange = (lang: SiteLanguage) => {
+    setSiteLang(lang);
+    if (lang === "hindi") setSelectedLang("hindi");
+    onSiteLanguageChange?.(lang);
+  };
+
+  const t = UI_TRANSLATIONS[siteLang] || UI_TRANSLATIONS.english;
+  const [showGetStartedModal, setShowGetStartedModal] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [parallaxY, setParallaxY] = useState(0);
@@ -258,38 +281,66 @@ export default function LandingPage({
             href="#how-it-works"
             className="hover:text-text-primary transition-colors no-underline"
           >
-            How it works
+            {t.nav.howItWorks}
           </a>
           <a
             href="#languages"
             className="hover:text-text-primary transition-colors no-underline"
           >
-            Languages
+            {t.nav.languages}
           </a>
           <button
             type="button"
             onClick={() => onEnter({ tab: "generics" })}
             className="hover:text-text-primary transition-colors bg-transparent border-0 cursor-pointer p-0"
           >
-            Jan Aushadhi
+            {t.nav.janAushadhi}
           </button>
           <button
             type="button"
             onClick={() => router.push("/history")}
             className="hover:text-text-primary transition-colors bg-transparent border-0 cursor-pointer p-0"
           >
-            History
+            {t.nav.history}
           </button>
           <button
             type="button"
             onClick={() => (onOpenTour ? onOpenTour() : setShowTour(true))}
             className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 transition-all cursor-pointer shadow-sm"
           >
-            <span>✨</span> Quick Tour
+            <span>✨</span> {t.nav.quickTour}
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {/* Bilingual Language Switcher */}
+          <div className="flex items-center rounded-xl border border-border bg-surface-2 p-0.5 text-xs font-semibold shadow-2xs">
+            <button
+              type="button"
+              onClick={() => handleSiteLangChange("english")}
+              className={`px-2 py-0.5 rounded-lg transition-all cursor-pointer ${
+                siteLang === "english"
+                  ? "bg-accent text-slate-900 shadow-xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="English"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSiteLangChange("hindi")}
+              className={`px-2 py-0.5 rounded-lg transition-all cursor-pointer ${
+                siteLang === "hindi"
+                  ? "bg-accent text-slate-900 shadow-xs"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="हिंदी"
+            >
+              हिंदी
+            </button>
+          </div>
+
           <ThemeToggle showLabel />
 
           {!authLoading &&
@@ -341,7 +392,7 @@ export default function LandingPage({
                     }}
                     className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
                   >
-                    Open App
+                    {t.nav.openApp}
                   </button>
                   <button
                     type="button"
@@ -351,7 +402,7 @@ export default function LandingPage({
                     }}
                     className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
                   >
-                    My History
+                    {t.nav.myHistory}
                   </button>
                   <button
                     type="button"
@@ -361,7 +412,7 @@ export default function LandingPage({
                     }}
                     className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2"
                   >
-                    Pharmacist Portal
+                    {t.nav.pharmacistPortal}
                   </button>
                   <button
                     type="button"
@@ -371,7 +422,7 @@ export default function LandingPage({
                     }}
                     className="w-full text-left px-4 py-2 text-xs text-danger/80 hover:text-danger hover:bg-surface-2"
                   >
-                    Logout
+                    {t.nav.logout}
                   </button>
                 </div>
               )}
@@ -387,7 +438,7 @@ export default function LandingPage({
                 border: "1px solid rgba(251,226,167,0.22)",
               }}
             >
-              Sign in
+              {t.nav.signIn}
             </button>
           ))}
         </div>
@@ -421,7 +472,7 @@ export default function LandingPage({
           <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-sm shadow-sm">
             <span className="w-2 h-2 rounded-full animate-pulse bg-emerald-500" />
             <span className="text-xs font-semibold tracking-wider uppercase text-emerald-600 dark:text-emerald-400">
-              Free · Verified Medical AI · 11 Indian Languages
+              {t.hero.badge}
             </span>
           </div>
 
@@ -429,15 +480,15 @@ export default function LandingPage({
             className="font-extrabold leading-tight mb-4 max-w-3xl text-text-primary"
             style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)" }}
           >
-            Understand Your Medicine
+            {t.hero.heading1}
             <br />
             <span className="bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 dark:from-amber-300 dark:via-amber-400 dark:to-emerald-400 bg-clip-text text-transparent">
-              In Your Everyday Language
+              {t.hero.heading2}
             </span>
           </h1>
 
           <p className="text-base sm:text-lg mb-7 max-w-xl leading-relaxed text-text-secondary font-normal">
-            No medical jargon. No English required. Snap a photo of your tablet strip or prescription to get clear dosages, food guidelines, side effects, and cheap Jan Aushadhi generic alternatives.
+            {t.hero.subheading}
           </p>
 
           {/* Language pills */}
@@ -458,51 +509,15 @@ export default function LandingPage({
             ))}
           </div>
 
-          {/* Primary CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-3.5 mb-6">
+          {/* Single Get Started CTA */}
+          <div className="flex items-center justify-center mb-6">
             <button
               type="button"
-              onClick={() => onEnter({ language: selectedLang })}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-bold text-base transition-all duration-200 active:scale-95 shadow-lg bg-accent text-slate-900 hover:opacity-95"
+              onClick={() => setShowGetStartedModal(true)}
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-200 active:scale-95 shadow-xl bg-accent text-slate-900 hover:opacity-95 cursor-pointer hover:shadow-accent/25"
             >
-              <span>Explain My Medicine</span>
-              <span className="opacity-80">→</span>
+              <span>{t.hero.getStarted}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                onEnter({ language: selectedLang, tab: "prescription" })
-              }
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm sm:text-base transition-all active:scale-95 bg-surface text-text-primary border border-border hover:bg-surface-2 shadow-sm"
-            >
-              <span>📷</span> Scan Prescription
-            </button>
-
-            <button
-              type="button"
-              onClick={() => (onOpenTour ? onOpenTour() : setShowTour(true))}
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-sm sm:text-base transition-all active:scale-95 bg-surface-2 text-text-primary border border-border hover:border-accent/40 shadow-sm"
-            >
-              <span>💡</span> Take 1-Min Tour
-            </button>
-          </div>
-
-          {/* Quick-try medicine chips */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-muted font-medium">Try instant example:</span>
-            {QUICK_EXAMPLES.map((med) => (
-              <button
-                key={med}
-                type="button"
-                onClick={() =>
-                  onEnter({ language: selectedLang, medicine: med })
-                }
-                className="px-3.5 py-1.5 rounded-full transition-all border border-border text-text-secondary hover:border-accent hover:text-accent bg-surface shadow-sm active:scale-95"
-              >
-                💊 {med}
-              </button>
-            ))}
           </div>
         </main>
       </section>
@@ -988,6 +1003,123 @@ export default function LandingPage({
         </p>
       </footer>
 
+      {/* GET STARTED 4-OPTION MENU MODAL */}
+      {showGetStartedModal && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+          onClick={() => setShowGetStartedModal(false)}
+        >
+          <div
+            className="relative w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl border border-border bg-surface text-text-primary p-6 sm:p-8 animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-text-primary">
+                  {t.getStartedModal.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-text-secondary mt-1">
+                  {t.getStartedModal.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGetStartedModal(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary bg-surface-2 border border-border hover:bg-surface-3 transition-colors text-sm cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3.5">
+              {/* Option 1: Explain My Medicine */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGetStartedModal(false);
+                  onEnter({ tab: "explain", language: selectedLang });
+                }}
+                className="text-left p-4 rounded-2xl border border-border bg-surface-2 hover:bg-surface-3 hover:border-accent/50 transition-all card-hover group cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-blue-500/15 border border-blue-500/30 text-blue-500 mb-3">
+                  💊
+                </div>
+                <h4 className="font-bold text-sm text-text-primary group-hover:text-accent transition-colors flex items-center justify-between">
+                  <span>{t.getStartedModal.explainTitle}</span>
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                </h4>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  {t.getStartedModal.explainDesc}
+                </p>
+              </button>
+
+              {/* Option 2: Scan Prescription */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGetStartedModal(false);
+                  onEnter({ tab: "prescription", language: selectedLang });
+                }}
+                className="text-left p-4 rounded-2xl border border-border bg-surface-2 hover:bg-surface-3 hover:border-emerald-500/50 transition-all card-hover group cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 mb-3">
+                  📸
+                </div>
+                <h4 className="font-bold text-sm text-text-primary group-hover:text-emerald-400 transition-colors flex items-center justify-between">
+                  <span>{t.getStartedModal.prescriptionTitle}</span>
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                </h4>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  {t.getStartedModal.prescriptionDesc}
+                </p>
+              </button>
+
+              {/* Option 3: Jan Aushadhi Prices */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGetStartedModal(false);
+                  onEnter({ tab: "generics", language: selectedLang });
+                }}
+                className="text-left p-4 rounded-2xl border border-border bg-surface-2 hover:bg-surface-3 hover:border-amber-500/50 transition-all card-hover group cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 mb-3">
+                  💰
+                </div>
+                <h4 className="font-bold text-sm text-text-primary group-hover:text-amber-400 transition-colors flex items-center justify-between">
+                  <span>{t.getStartedModal.genericsTitle}</span>
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                </h4>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  {t.getStartedModal.genericsDesc}
+                </p>
+              </button>
+
+              {/* Option 4: Nearby Healthcare */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGetStartedModal(false);
+                  onEnter({ tab: "nearby", language: selectedLang });
+                }}
+                className="text-left p-4 rounded-2xl border border-border bg-surface-2 hover:bg-surface-3 hover:border-purple-500/50 transition-all card-hover group cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-purple-500/15 border border-purple-500/30 text-purple-500 mb-3">
+                  🏥
+                </div>
+                <h4 className="font-bold text-sm text-text-primary group-hover:text-purple-400 transition-colors flex items-center justify-between">
+                  <span>{t.getStartedModal.nearbyTitle}</span>
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                </h4>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  {t.getStartedModal.nearbyDesc}
+                </p>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showAuth && (
         <AuthModal
           onClose={() => {
@@ -1003,6 +1135,7 @@ export default function LandingPage({
         isOpen={showTour}
         onClose={() => setShowTour(false)}
         onComplete={() => onEnter({ tab: "explain" })}
+        language={siteLang}
       />
     </div>
   );

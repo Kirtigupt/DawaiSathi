@@ -20,6 +20,8 @@ import NearbyHelp from "@/components/NearbyHelp";
 import type { Language, UserProfile } from "@/types";
 import { LANGUAGE_LABELS } from "@/types";
 import { track } from "@/lib/posthog";
+import type { SiteLanguage } from "@/lib/ui-translations";
+import { UI_TRANSLATIONS } from "@/lib/ui-translations";
 
 function toTitleCase(s: string) {
   return s
@@ -39,18 +41,26 @@ function AppTool({
   initialLanguage = "hindi",
   initialMedicine = "",
   initialExplanation = "",
+  siteLanguage = "english",
+  onSiteLanguageChange,
 }: {
   onGoHome: () => void;
   initialTab?: AppTab;
   initialLanguage?: Language;
   initialMedicine?: string;
   initialExplanation?: string;
+  siteLanguage?: SiteLanguage;
+  onSiteLanguageChange?: (lang: SiteLanguage) => void;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, authLoading, refreshProfile, signOut } = useAuth();
 
   const [activeTab, setActiveTab] = useState<AppTab>(initialTab);
+  const [explainStep, setExplainStep] = useState<"choose_language" | "choose_method">("choose_method");
+  const [explainMethod, setExplainMethod] = useState<"type" | "upload">("type");
+  const t = UI_TRANSLATIONS[siteLanguage || "english"] || UI_TRANSLATIONS.english;
+
   const [showAuth, setShowAuth] = useState(false);
   const [authModalConfig, setAuthModalConfig] = useState<{
     title?: string;
@@ -364,6 +374,36 @@ function AppTool({
               History
             </button>
 
+            {/* Bilingual Switcher */}
+            {onSiteLanguageChange && (
+              <div className="flex items-center rounded-xl border border-border bg-surface-2 p-0.5 text-xs font-semibold shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => onSiteLanguageChange("english")}
+                  className={`px-2 py-0.5 rounded-lg transition-all cursor-pointer ${
+                    siteLanguage === "english"
+                      ? "bg-accent text-slate-900 shadow-xs"
+                      : "text-text-secondary hover:text-text-primary"
+                  }`}
+                  title="English"
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSiteLanguageChange("hindi")}
+                  className={`px-2 py-0.5 rounded-lg transition-all cursor-pointer ${
+                    siteLanguage === "hindi"
+                      ? "bg-accent text-slate-900 shadow-xs"
+                      : "text-text-secondary hover:text-text-primary"
+                  }`}
+                  title="हिंदी"
+                >
+                  हिंदी
+                </button>
+              </div>
+            )}
+
             <ThemeToggle showLabel />
 
             {!authLoading &&
@@ -483,10 +523,10 @@ function AppTool({
             <div className="flex items-center gap-1.5 p-1.5 rounded-2xl flex-wrap justify-center bg-surface-2 border border-border shadow-sm">
               {(
                 [
-                  { id: "explain", label: "🔍 Explain Medicine" },
-                  { id: "prescription", label: "📸 Scan Prescription" },
-                  { id: "generics", label: "💰 Jan Aushadhi Prices" },
-                  { id: "nearby", label: "📍 Nearby Healthcare" },
+                  { id: "explain", label: siteLanguage === "hindi" ? "🔍 दवाई समझें" : "🔍 Explain Medicine" },
+                  { id: "prescription", label: siteLanguage === "hindi" ? "📸 पर्चा स्कैन करें" : "📸 Scan Prescription" },
+                  { id: "generics", label: siteLanguage === "hindi" ? "💰 जन औषधि दवाएं" : "💰 Jan Aushadhi Prices" },
+                  { id: "nearby", label: siteLanguage === "hindi" ? "📍 नज़दीकी स्वास्थ्य केंद्र" : "📍 Nearby Healthcare" },
                 ] as { id: AppTab; label: string }[]
               ).map((tab) => (
                 <button
@@ -506,7 +546,7 @@ function AppTool({
                     }
                     setActiveTab(tab.id);
                   }}
-                  className={`text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl transition-all font-semibold flex items-center gap-1.5 ${
+                  className={`text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl transition-all font-semibold flex items-center gap-1.5 cursor-pointer ${
                     activeTab === tab.id
                       ? "bg-accent text-slate-900 shadow-md font-bold scale-[1.02]"
                       : "text-text-secondary hover:text-text-primary hover:bg-surface"
@@ -568,7 +608,7 @@ function AppTool({
           </div>
         )}
 
-        {/* Explain Medicine form */}
+        {/* Explain Medicine form (2-step guided flow: Language first, then Upload photo or Type name) */}
         {activeTab === "explain" && !showChat && !isLoading && (
           <div className="flex-1 flex flex-col items-center justify-center py-6 gap-3">
             {user && (
@@ -581,124 +621,179 @@ function AppTool({
               className="app-section app-card w-full max-w-[680px] flex flex-col gap-4 shadow-lg"
               style={{ animationDelay: "0.05s" }}
             >
-              {/* Friendly card header */}
-              <div className="flex items-center justify-between pb-3 border-b border-border/80">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-xl shrink-0">
-                    🩺
+              {/* Step 1: Choose Language */}
+              {explainStep === "choose_language" ? (
+                <div className="space-y-4">
+                  <div className="pb-3 border-b border-border/80 flex items-center justify-between">
+                    <div>
+                      <h2 className="text-base font-bold text-text-primary">
+                        {t.explainFlow.chooseLanguageTitle}
+                      </h2>
+                      <p className="text-xs text-text-secondary mt-0.5">
+                        {t.explainFlow.chooseLanguageSubtitle}
+                      </p>
+                    </div>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-accent/15 text-accent border border-accent/30">
+                      Step 1 of 2
+                    </span>
                   </div>
-                  <div>
-                    <h2 className="text-sm sm:text-base font-bold text-text-primary">
-                      Search &amp; Understand Medicine
-                    </h2>
-                    <p className="text-xs text-text-secondary">
-                      Type brand name, active salt, or photograph tablet strip
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowTour(true)}
-                  className="text-xs text-accent hover:underline flex items-center gap-1 font-medium bg-accent/10 border border-accent/30 rounded-full px-2.5 py-1"
-                >
-                  <span>💡</span> Guide
-                </button>
-              </div>
 
-              <div>
-                <div className="flex items-center gap-2.5 bg-surface-2 border border-border rounded-xl px-3.5 py-2.5 focus-within:border-accent transition-all">
-                  <span className="text-base text-muted">🔍</span>
-                  <input
-                    type="text"
-                    value={medicineName}
-                    onChange={(e) => {
-                      setError("");
-                      setMedicineName(e.target.value);
+                  <LanguageSelector
+                    selected={language}
+                    onChange={(l) => {
+                      track("language_selected", { language: l });
+                      setLanguage(l);
+                      setExplainStep("choose_method");
                     }}
-                    onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                    placeholder="Type medicine name — e.g. Paracetamol, Dolo 650, Metformin..."
                     disabled={isLoading}
-                    className="flex-1 bg-transparent text-text-primary placeholder:text-muted/70 focus:outline-none text-sm"
                   />
-                  {medicineName && (
+
+                  <div className="pt-2">
                     <button
                       type="button"
-                      onClick={() => setMedicineName("")}
-                      className="text-xs text-muted hover:text-text-primary px-1.5"
+                      onClick={() => setExplainStep("choose_method")}
+                      className="w-full h-11 rounded-xl text-sm font-bold bg-accent text-slate-900 shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      Clear
+                      <span>Continue to Medicine Input →</span>
                     </button>
+                  </div>
+                </div>
+              ) : (
+                /* Step 2: Choose Method (Upload Photo OR Type Name) */
+                <div className="space-y-4">
+                  <div className="pb-3 border-b border-border/80 flex items-center justify-between">
+                    <div>
+                      <h2 className="text-base font-bold text-text-primary">
+                        {t.explainFlow.chooseMethodTitle}
+                      </h2>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-text-secondary">
+                          Language: <strong className="text-text-primary">{LANGUAGE_LABELS[language]}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setExplainStep("choose_language")}
+                          className="text-xs text-accent hover:underline font-semibold cursor-pointer"
+                        >
+                          {t.explainFlow.changeLanguage}
+                        </button>
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-accent/15 text-accent border border-accent/30">
+                      Step 2 of 2
+                    </span>
+                  </div>
+
+                  {/* 2 Method Selectors */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setExplainMethod("type")}
+                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                        explainMethod === "type"
+                          ? "bg-accent/15 border-accent shadow-sm"
+                          : "bg-surface-2 border-border hover:bg-surface-3"
+                      }`}
+                    >
+                      <div className="text-xl mb-1.5">✍️</div>
+                      <div className="font-bold text-xs sm:text-sm text-text-primary">
+                        {t.explainFlow.typeMedicineTitle}
+                      </div>
+                      <div className="text-[11px] text-text-secondary mt-0.5 hidden sm:block">
+                        {t.explainFlow.typeMedicineDesc}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setExplainMethod("upload")}
+                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                        explainMethod === "upload"
+                          ? "bg-accent/15 border-accent shadow-sm"
+                          : "bg-surface-2 border-border hover:bg-surface-3"
+                      }`}
+                    >
+                      <div className="text-xl mb-1.5">📷</div>
+                      <div className="font-bold text-xs sm:text-sm text-text-primary">
+                        {t.explainFlow.uploadPhotoTitle}
+                      </div>
+                      <div className="text-[11px] text-text-secondary mt-0.5 hidden sm:block">
+                        {t.explainFlow.uploadPhotoDesc}
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Method Content */}
+                  {explainMethod === "type" ? (
+                    <div className="space-y-3 pt-1">
+                      <div className="flex items-center gap-2.5 bg-surface-2 border border-border rounded-xl px-3.5 py-2.5 focus-within:border-accent transition-all">
+                        <span className="text-base text-muted">🔍</span>
+                        <input
+                          type="text"
+                          value={medicineName}
+                          onChange={(e) => {
+                            setError("");
+                            setMedicineName(e.target.value);
+                          }}
+                          onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                          placeholder={t.explainFlow.placeholder}
+                          disabled={isLoading}
+                          autoFocus
+                          className="flex-1 bg-transparent text-text-primary placeholder:text-muted/70 focus:outline-none text-sm"
+                        />
+                        {medicineName && (
+                          <button
+                            type="button"
+                            onClick={() => setMedicineName("")}
+                            className="text-xs text-muted hover:text-text-primary px-1.5 cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Popular suggestions */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] text-muted font-medium">Examples:</span>
+                        {["Lenol ER", "Dolo 650", "Augmentin 625", "Pan-D", "Metformin 500"].map((med) => (
+                          <button
+                            key={med}
+                            type="button"
+                            onClick={() => setMedicineName(med)}
+                            className="text-[11px] px-2.5 py-0.5 rounded-full border border-border text-text-secondary hover:border-accent hover:text-accent bg-surface-2/80 transition-all active:scale-95 shadow-2xs cursor-pointer"
+                          >
+                            💊 {med}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 pt-1">
+                      <ImageUpload
+                        onImageSelect={handleImageSelect}
+                        onClear={handleImageClear}
+                        hasImage={!!imageBase64}
+                        isLoading={imageLoading && isLoading}
+                      />
+                    </div>
                   )}
-                </div>
 
-                {/* Quick examples */}
-                <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                  <span className="text-[11px] text-muted font-medium">Popular:</span>
-                  {QUICK_EXAMPLES.map((med) => (
-                    <button
-                      key={med}
-                      type="button"
-                      onClick={() => setMedicineName(med)}
-                      className="text-[11px] px-2.5 py-0.5 rounded-full border border-border text-text-secondary hover:border-accent hover:text-accent bg-surface-2/80 transition-all active:scale-95 shadow-sm"
-                    >
-                      💊 {med}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-px bg-border" />
-                <span className="text-muted text-[11px] font-semibold tracking-wider">
-                  OR PHOTOGRAPH PACKAGING
-                </span>
-                <div className="flex-1 h-px bg-border" />
-              </div>
-
-              <ImageUpload
-                onImageSelect={handleImageSelect}
-                onClear={handleImageClear}
-                hasImage={!!imageBase64}
-                isLoading={imageLoading && isLoading}
-              />
-
-              <LanguageSelector
-                selected={language}
-                onChange={(l) => {
-                  track("language_selected", { language: l });
-                  setLanguage(l);
-                }}
-                disabled={isLoading}
-              />
-
-              <button
-                type="button"
-                onClick={() => handleSubmit()}
-                disabled={!canSubmit}
-                className="w-full h-12 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.99] bg-accent text-slate-900 shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              >
-                <span>Explain Medicine</span>
-                <span>✨</span>
-              </button>
-
-              {!user && !authLoading && (
-                <p className="text-muted text-xs text-center">
-                  History saves locally in your browser ·{" "}
                   <button
                     type="button"
-                    onClick={() => setShowAuth(true)}
-                    className="hover:text-accent transition-colors underline underline-offset-2"
+                    onClick={() => handleSubmit()}
+                    disabled={!canSubmit}
+                    className="w-full h-12 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.99] bg-accent text-slate-900 shadow-md hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    Sign in
-                  </button>{" "}
-                  to sync across devices
-                </p>
-              )}
+                    <span>{t.explainFlow.explainButton}</span>
+                    <span>✨</span>
+                  </button>
 
-              {error && (
-                <p className="text-danger text-xs text-center bg-danger/10 border border-danger/20 rounded-xl px-3 py-2">
-                  {error}
-                </p>
+                  {error && (
+                    <p className="text-danger text-xs text-center bg-danger/10 border border-danger/20 rounded-xl px-3 py-2">
+                      {error}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -867,7 +962,47 @@ function HomeContent() {
     searchParams.get("test_user") === "1" ||
     (typeof window !== "undefined" && Boolean(localStorage.getItem("dawaisathi_dev_user")));
 
+  const [siteLanguage, setSiteLanguage] = useState<SiteLanguage>("english");
+
+  useEffect(() => {
+    const saved = typeof window !== "undefined" && (localStorage.getItem("dawaisathi_site_lang") as SiteLanguage | null);
+    if (saved === "hindi" || saved === "english") {
+      setSiteLanguage(saved);
+    }
+  }, []);
+
+  const handleSiteLanguageChange = (lang: SiteLanguage) => {
+    setSiteLanguage(lang);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("dawaisathi_site_lang", lang);
+    }
+  };
+
   const [showGlobalTour, setShowGlobalTour] = useState(false);
+  const [hasCompletedInitialTour, setHasCompletedInitialTour] = useState(true);
+
+  // Requirement 1: First-time visitor flow
+  // Show complete tour on first visit, then show Sign In modal.
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const seen = Boolean(localStorage.getItem("dawaisathi_seen_tour"));
+      if (!seen && !user && !isDevAuth) {
+        setShowGlobalTour(true);
+        setHasCompletedInitialTour(false);
+      } else {
+        setHasCompletedInitialTour(true);
+      }
+    }
+  }, [user, isDevAuth]);
+
+  const handleTourComplete = () => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("dawaisathi_seen_tour", "1");
+    }
+    setHasCompletedInitialTour(true);
+    setShowGlobalTour(false);
+  };
+
   const [showApp, setShowApp] = useState(
     Boolean(paramTab || paramMed || searchParams.get("auth") === "required" || isDevAuth)
   );
@@ -912,8 +1047,8 @@ function HomeContent() {
     );
   }
 
-  // Show login/signup modal on top of the existing website if unauthenticated
-  const showInitialAuthModal = !user && !isDevAuth;
+  // Show login/signup modal on top of the website if unauthenticated and not currently on the initial tour
+  const showInitialAuthModal = !user && !isDevAuth && !showGlobalTour;
 
   return (
     <>
@@ -925,12 +1060,16 @@ function HomeContent() {
             initialTab={appConfig.tab}
             initialLanguage={appConfig.language}
             initialMedicine={appConfig.medicine}
+            siteLanguage={siteLanguage}
+            onSiteLanguageChange={handleSiteLanguageChange}
           />
         ) : (
           <LandingPage
             onOpenTour={() => setShowGlobalTour(true)}
+            siteLanguage={siteLanguage}
+            onSiteLanguageChange={handleSiteLanguageChange}
             onEnter={(opts) => {
-              if (!user) {
+              if (!user && !isDevAuth) {
                 return;
               }
               setAppConfig({
@@ -951,8 +1090,12 @@ function HomeContent() {
           onSuccess={() => {}}
           onOpenTour={() => setShowGlobalTour(true)}
           initialError={authErrorParam}
-          title="Sign in to DawaiSathi"
-          subtitle="Understand your medicine in everyday words across 11 Indian languages"
+          title={siteLanguage === "hindi" ? "दवाई साथी में साइन इन करें" : "Sign in to DawaiSathi"}
+          subtitle={
+            siteLanguage === "hindi"
+              ? "11 भारतीय भाषाओं में अपनी दवाइयों को आसान शब्दों में समझें"
+              : "Understand your medicine in everyday words across 11 Indian languages"
+          }
           badge="Welcome"
           showFeaturesList={true}
           canDismiss={false}
@@ -962,7 +1105,9 @@ function HomeContent() {
       {/* 3. Global Interactive Walkthrough Modal (unblurred, above everything) */}
       <WalkthroughModal
         isOpen={showGlobalTour}
-        onClose={() => setShowGlobalTour(false)}
+        onClose={handleTourComplete}
+        onComplete={handleTourComplete}
+        language={siteLanguage}
       />
     </>
   );

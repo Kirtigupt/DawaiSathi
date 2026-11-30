@@ -73,6 +73,12 @@ export const BRAND_TO_GENERIC: Record<string, BrandMapping> = {
   "crocin advance": { generic: "Paracetamol", brand: "Crocin Advance", defaultStrength: "500", typicalBrandedPrice: 20.00, typicalPack: "15's" },
   "crocin 650": { generic: "Paracetamol", brand: "Crocin 650", defaultStrength: "650", typicalBrandedPrice: 33.00, typicalPack: "15's" },
   "crocin pain relief": { generic: "Paracetamol and Caffeine", brand: "Crocin Pain Relief", defaultStrength: "650", typicalBrandedPrice: 42.00, typicalPack: "15's" },
+  lenol: { generic: "Paracetamol", brand: "Lenol", defaultStrength: "650", typicalBrandedPrice: 32.00, typicalPack: "15's" },
+  "lenol er": { generic: "Paracetamol", brand: "Lenol ER", defaultStrength: "650", typicalBrandedPrice: 38.00, typicalPack: "15's" },
+  lanol: { generic: "Paracetamol", brand: "Lanol", defaultStrength: "650", typicalBrandedPrice: 32.00, typicalPack: "15's" },
+  "lanol er": { generic: "Paracetamol", brand: "Lanol ER", defaultStrength: "650", typicalBrandedPrice: 38.00, typicalPack: "15's" },
+  tylenol: { generic: "Paracetamol", brand: "Tylenol", defaultStrength: "500", typicalBrandedPrice: 45.00, typicalPack: "10's" },
+  "tylenol er": { generic: "Paracetamol", brand: "Tylenol ER", defaultStrength: "650", typicalBrandedPrice: 55.00, typicalPack: "10's" },
   calpol: { generic: "Paracetamol", brand: "Calpol", defaultStrength: "500", typicalBrandedPrice: 20.00, typicalPack: "15's" },
   "calpol 500": { generic: "Paracetamol", brand: "Calpol 500", defaultStrength: "500", typicalBrandedPrice: 20.00, typicalPack: "15's" },
   "calpol 650": { generic: "Paracetamol", brand: "Calpol 650", defaultStrength: "650", typicalBrandedPrice: 33.00, typicalPack: "15's" },
@@ -852,7 +858,8 @@ export function matchJanaushadhi(
  */
 export function searchJanaushadhiDetailed(
   query: string,
-  limit = 15
+  limit = 15,
+  overrideBrandInfo?: (BrandMapping & { strength: string | null; wasFuzzy?: boolean }) | null
 ): JanaushadhiSearchResult {
   const qNorm = normalize(query);
   if (!qNorm) {
@@ -868,8 +875,8 @@ export function searchJanaushadhiDetailed(
     };
   }
 
-  // 1. Resolve brand name if searched (exact, prefix, partial, or fuzzy)
-  const brandInfo = lookupBrandToGeneric(query);
+  // 1. Resolve brand name if searched (exact, prefix, partial, or fuzzy, or overridden via AI resolution)
+  const brandInfo = overrideBrandInfo ? overrideBrandInfo : lookupBrandToGeneric(query);
   let searchTarget = brandInfo ? brandInfo.generic : query;
   let didYouMean: string | null = null;
 
@@ -910,6 +917,19 @@ export function searchJanaushadhiDetailed(
   for (let i = 0; i < DATA.length; i++) {
     const product = DATA[i];
     const { tokens, synTokens, normalized, normSyn } = NORMALIZED_CACHE[i];
+
+    // Strict Clinical Salt Verification:
+    // When a brand or specific salt is matched, only include products that genuinely contain
+    // the target active generic salt. Never present an unrelated drug as an equivalent.
+    if (brandInfo) {
+      const brandSaltTokens = tokenize(normalizeSynonyms(brandInfo.generic));
+      const hasSaltMatch = brandSaltTokens.some(
+        (st) => normalized.includes(st) || normSyn.includes(st)
+      );
+      if (!hasSaltMatch) {
+        continue; // Exclude unrelated medicines immediately
+      }
+    }
 
     // Check substring & prefix match
     const startsWith =
@@ -1023,8 +1043,19 @@ export function searchJanaushadhiDetailed(
     finalMatches = normalizedDirect.slice(0, limit);
   } else {
     const seenSr = new Set(normalizedDirect.map((d) => d.product.sr_no));
-    const fuzzy = matchJanaushadhi(searchTarget, limit * 2, 0.25)
+    const fuzzy = matchJanaushadhi(searchTarget, limit * 2, 0.40)
       .filter((m) => !seenSr.has(m.product.sr_no))
+      .filter((m) => {
+        if (brandInfo) {
+          const brandSaltTokens = tokenize(normalizeSynonyms(brandInfo.generic));
+          const prodNorm = normalize(m.product.generic_name);
+          const prodSyn = normalizeSynonyms(m.product.generic_name);
+          return brandSaltTokens.some(
+            (st) => prodNorm.includes(st) || prodSyn.includes(st)
+          );
+        }
+        return true;
+      })
       .map((m) => ({
         ...m,
         matchedBrand: brandInfo ? brandInfo.brand : undefined,

@@ -178,6 +178,23 @@ const searchCalpol = searchJanaushadhiDetailed("Calpol", 5);
 assert.equal(searchCalpol.matchedBrand, "Calpol");
 assert.equal(searchCalpol.results[0].product.generic_name, "Paracetamol Tablets IP 500 mg");
 
+// Test Lenol ER brand-to-generic resolution & strict salt matching
+const searchLenolER = searchJanaushadhiDetailed("Lenol ER", 5);
+assert.equal(searchLenolER.matchedBrand, "Lenol ER");
+assert.equal(searchLenolER.genericEquivalent, "Paracetamol");
+assert.equal(searchLenolER.results[0].product.generic_name, "Paracetamol Tablets IP 650 mg");
+assert.equal(searchLenolER.results[0].product.mrp, 14.07);
+assert.ok(
+  searchLenolER.results.every((r) =>
+    r.product.generic_name.toLowerCase().includes("paracetamol")
+  ),
+  "All Lenol ER generic results must strictly contain Paracetamol"
+);
+
+const searchLanol = searchJanaushadhiDetailed("lanol er", 5);
+assert.equal(searchLanol.matchedBrand, "Lanol ER");
+assert.equal(searchLanol.genericEquivalent, "Paracetamol");
+
 const searchGlycomet = searchJanaushadhiDetailed("Glycomet", 5);
 assert.equal(searchGlycomet.matchedBrand, "Glycomet");
 assert.equal(searchGlycomet.genericEquivalent, "Metformin");

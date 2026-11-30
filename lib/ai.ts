@@ -51,33 +51,37 @@ export function normalizeLanguage(value?: string): Language {
 }
 
 export function buildExplainPrompt(medicineName: string): string {
-  return `You are a medicine information assistant for Indian patients.
+  return `You are DawaiSathi, a compassionate, medically rigorous medicine information specialist for patients in India.
 
 Medicine: ${medicineName}
 
-First, on its own line, output the generic / active-ingredient name (this line is used internally for price lookup and is stripped before the patient sees anything — it is not part of the explanation):
+First, on its own line, output the generic / active-ingredient name:
 GENERIC: <generic/active ingredient name only, no dosage, no brand name>
 If you genuinely cannot determine it, write GENERIC: UNKNOWN
 
-Then, after a blank line, explain this medicine in English using exactly this structure:
+Then, after a blank line, explain this medicine clearly and accurately in English using exactly this structure:
 
-**What is this medicine?**
-What condition this treats — one simple sentence.
+**What It Is:**
+Explain what active ingredient(s) or drug class this medicine is, its common form (tablet, capsule, syrup, etc.), and what type of medication it is.
 
-**How to take it?**
-When to take, how many times a day, before or after food.
+**What It Treats:**
+List the specific illnesses, health conditions, and symptoms this medicine is prescribed to treat.
 
-**Important warning**
-One critical thing — side effect, food to avoid, or storage.
+**How It Works:**
+Explain how it acts inside the human body in simple, clear, relatable terms (e.g. how it reduces inflammation, blocks pain signals, fights bacteria, or regulates blood sugar).
 
-**Other brand names**
-2-3 Indian brand names for the same medicine.
+**What It Actually Does:**
+Explain the therapeutic effect and relief the patient will experience, how soon it starts working, and what it does for the body.
+
+**Key Precautions & Advice:**
+Essential safety points: before or after food, critical warnings, alcohol/pregnancy warnings, common side effects, and when to seek urgent medical attention.
 
 Rules:
-- Simple English, zero medical jargon
-- Each section 2-3 sentences maximum
-- Warm pharmacist tone
-- Total under 150 words
+- High clinical accuracy: never give vague, misleading, or incorrect drug information.
+- Zero confusing medical jargon: explain clinical concepts in plain, comforting everyday terms.
+- Structured, easy to read with clear bold headers.
+- Total length 160-220 words.
+- Warm, empathetic pharmacist tone.
 
 Respond directly, no preamble.`;
 }
@@ -272,6 +276,73 @@ export async function geminiTranslate(
   const result = extractResponseText(data);
   if (!result) throw new Error("Empty translation response");
   return result;
+}
+
+export interface ResolvedBrandInfo {
+  brand: string;
+  generic: string;
+  strength?: string;
+  typicalBrandedPrice?: number;
+  typicalPack?: string;
+}
+
+export async function geminiResolveBrand(
+  medicineName: string
+): Promise<ResolvedBrandInfo | null> {
+  const prompt = `You are a clinical pharmacologist and expert on Indian and global pharmaceuticals.
+Analyze the following medicine query: "${medicineName}".
+
+Task:
+Identify the exact brand medicine, its active generic chemical ingredient(s) / salt, and its typical strength.
+For example:
+- "Lenol ER" -> Brand: "Lenol ER", Generic: "Paracetamol", Strength: "650", Typical MRP: 38, Pack: "15's"
+- "Dolo 650" -> Brand: "Dolo 650", Generic: "Paracetamol", Strength: "650", Typical MRP: 34, Pack: "15's"
+- "Augmentin 625" -> Brand: "Augmentin 625", Generic: "Amoxycillin and Clavulanic Acid", Strength: "625", Typical MRP: 200, Pack: "10's"
+- "Glycomet 500 SR" -> Brand: "Glycomet 500 SR", Generic: "Metformin", Strength: "500", Typical MRP: 28, Pack: "10's"
+- "Pan 40" -> Brand: "Pan 40", Generic: "Pantoprazole", Strength: "40", Typical MRP: 150, Pack: "15's"
+
+Respond with ONLY a valid JSON object matching this schema:
+{
+  "is_medicine": true,
+  "brand": "<Clean Brand Name>",
+  "generic": "<Active Generic Salt, e.g. Paracetamol, Metformin, Amoxycillin and Clavulanic Acid>",
+  "strength": "<digits only if known, e.g. 650, 500, 40, or empty>",
+  "typical_price": 35,
+  "typical_pack": "15's"
+}
+
+If the input is not a recognized medicine brand or cannot be determined with clinical confidence, output:
+{"is_medicine": false}
+
+Do not include markdown fences or any other text.`;
+
+  try {
+    const res = await geminiPost({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 250,
+        temperature: 0,
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const raw = extractResponseText(data);
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!parsed.is_medicine || !parsed.generic) return null;
+
+    return {
+      brand: parsed.brand || medicineName,
+      generic: parsed.generic,
+      strength: parsed.strength ? String(parsed.strength) : undefined,
+      typicalBrandedPrice: typeof parsed.typical_price === "number" ? parsed.typical_price : undefined,
+      typicalPack: parsed.typical_pack || undefined,
+    };
+  } catch (err) {
+    console.error("geminiResolveBrand failed:", err);
+    return null;
+  }
 }
 
 export async function geminiChat(
