@@ -489,7 +489,7 @@ export default function LandingPage({
             className={
               isDark
                 ? "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5"
-                : "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-600/25 bg-emerald-500/10"
+                : "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-300 bg-emerald-50 shadow-xs"
             }
             style={
               isDark
@@ -507,7 +507,7 @@ export default function LandingPage({
             />
             <span
               className={`text-xs font-semibold tracking-widest uppercase ${
-                isDark ? "" : "text-emerald-700"
+                isDark ? "" : "text-emerald-800"
               }`}
               style={isDark ? { color: "#4ade80" } : undefined}
             >
@@ -526,18 +526,7 @@ export default function LandingPage({
           >
             {t.hero.heading1}
             <br />
-            <span
-              style={{
-                background: isDark
-                  ? "linear-gradient(90deg, #fbe2a7 0%, #fbe2a7 45%, #4ade80 100%)"
-                  : "linear-gradient(90deg, #b45309 0%, #d97706 45%, #059669 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              {t.hero.heading2}
-            </span>
+            <span>{t.hero.heading2}</span>
           </h1>
 
           <p
