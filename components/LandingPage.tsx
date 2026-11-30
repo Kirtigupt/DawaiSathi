@@ -482,10 +482,8 @@ export default function LandingPage({
           className="relative flex flex-col items-center px-6 pb-16 text-center"
           style={{ zIndex: 2 }}
         >
-          {/* Spacer in dark mode for hero capsule artwork */}
-          {isDark && (
-            <div className="mb-2 -mt-4 pointer-events-none select-none" style={{ height: 120 }} />
-          )}
+          {/* Spacer for hero capsule artwork / consistent vertical spacing */}
+          <div className="mb-2 -mt-4 pointer-events-none select-none" style={{ height: 120 }} />
 
           <div
             className={

@@ -346,7 +346,7 @@ function AppTool({
             </button>
             {showChat && displayMedicine && (
               <>
-                <span className="text-white/20">·</span>
+                <span className="text-border">·</span>
                 <span className="text-sm text-text-secondary truncate">
                   {displayMedicine}
                 </span>

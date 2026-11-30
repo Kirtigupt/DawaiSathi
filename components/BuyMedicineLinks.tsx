@@ -55,8 +55,8 @@ export default function BuyMedicineLinks({ medicineName }: Props) {
     <div
       className="rounded-2xl p-4"
       style={{
-        background: "#12242e",
-        border: "1px solid rgba(255,255,255,0.08)",
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
       }}
     >
       <div className="flex items-center gap-2 mb-3">

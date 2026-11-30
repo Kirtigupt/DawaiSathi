@@ -167,17 +167,16 @@ export default function JanaushadhiLookup({
         {/* Brand match & Savings banner */}
         {matchedBrand && genericEquivalent && results.length > 0 && (
           <div
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs mt-3 transition-all"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs mt-3 transition-all text-emerald-800 dark:text-emerald-300"
             style={{
               background: "rgba(74,222,128,0.08)",
               border: "1px solid rgba(74,222,128,0.22)",
-              color: "#86efac",
             }}
           >
             <div className="flex items-center gap-2">
               <span className="text-sm">💡</span>
               <span>
-                {t.brandMatched} <strong className="text-white">{matchedBrand}</strong> → {t.showingEquivalent} <strong className="text-emerald-300">{genericEquivalent}</strong>
+                {t.brandMatched} <strong className="text-text-primary">{matchedBrand}</strong> → {t.showingEquivalent} <strong className="text-emerald-700 dark:text-emerald-300">{genericEquivalent}</strong>
               </span>
             </div>
             {overallSavings && (

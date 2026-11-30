@@ -270,8 +270,8 @@ export default function NearbyHelp() {
     <div
       className="rounded-2xl p-4 sm:p-5 transition-all"
       style={{
-        background: "#12242e",
-        border: "1px solid rgba(255,255,255,0.08)",
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
       }}
     >
       {/* Header */}

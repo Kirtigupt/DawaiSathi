@@ -546,7 +546,7 @@ export default function PrescriptionTab({
               {s.label}
             </span>
           </div>
-          {idx < 2 && <span className="text-white/15">—</span>}
+          {idx < 2 && <span className="text-border">—</span>}
         </div>
       ))}
     </div>
