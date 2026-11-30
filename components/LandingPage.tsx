@@ -533,7 +533,7 @@ export default function LandingPage({
           </h1>
 
           <p
-            className={`text-base mb-7 max-w-lg leading-relaxed ${
+            className={`text-base mb-5 max-w-lg leading-relaxed ${
               isDark ? "" : "text-text-secondary"
             }`}
             style={isDark ? { color: "#a8bec9" } : undefined}
@@ -542,7 +542,7 @@ export default function LandingPage({
           </p>
 
           {/* Language pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8 max-w-4xl w-full">
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-5xl w-full">
             {LANG_OPTIONS.map((lang) => (
               <button
                 key={lang.key}
@@ -550,8 +550,8 @@ export default function LandingPage({
                 onClick={() => setSelectedLang(lang.key)}
                 className={
                   isDark
-                    ? "text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all"
-                    : `text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all border ${
+                    ? "text-xs px-3 py-1 rounded-full transition-all whitespace-nowrap"
+                    : `text-xs px-3 py-1 rounded-full transition-all whitespace-nowrap border ${
                         selectedLang === lang.key
                           ? "border-accent bg-accent text-white font-semibold shadow-sm"
                           : "border-border bg-surface text-text-secondary hover:border-accent/50 hover:text-text-primary hover:bg-surface-2"
