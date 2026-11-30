@@ -57,7 +57,9 @@ function AppTool({
   const { user, authLoading, refreshProfile, signOut } = useAuth();
 
   const [activeTab, setActiveTab] = useState<AppTab>(initialTab);
-  const [explainStep, setExplainStep] = useState<"choose_language" | "choose_method">("choose_method");
+  const [explainStep, setExplainStep] = useState<"choose_language" | "choose_method">(
+    initialMedicine || initialExplanation ? "choose_method" : "choose_language"
+  );
   const [explainMethod, setExplainMethod] = useState<"type" | "upload">("type");
   const t = UI_TRANSLATIONS[siteLanguage || "english"] || UI_TRANSLATIONS.english;
 

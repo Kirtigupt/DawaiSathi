@@ -439,32 +439,79 @@ export default function LandingPage({
       {/* HERO */}
       <section
         className="min-h-screen flex flex-col relative overflow-hidden"
-        style={{ background: "var(--background)" }}
+        style={{
+          backgroundImage: "url('/background/dawaisathi_minimalist_background.png')",
+          backgroundSize: "cover",
+          backgroundPosition: `50% ${-parallaxY * 0.3}px`,
+          backgroundColor: "#0d1c24",
+        }}
       >
+        {/* Gradient overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(13,28,36,0.2) 0%, transparent 34%, rgba(13,28,36,0.86) 55%, #0d1c24 73%)",
+            zIndex: 1,
+          }}
+        />
+
         <div className="h-[14vh] sm:h-[18vh]" />
 
         <main
           className="relative flex flex-col items-center px-6 pb-16 text-center"
+          style={{ zIndex: 2 }}
         >
-          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-500/30 bg-emerald-500/10 shadow-sm">
-            <span className="w-2 h-2 rounded-full animate-pulse bg-emerald-500" />
-            <span className="text-xs font-semibold tracking-wider uppercase text-emerald-600 dark:text-emerald-400">
+          {/* Pill / capsule hero image */}
+          <div className="mb-2 -mt-4 pointer-events-none select-none" style={{ height: 120 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/background/dawaisathi_minimalist_background.png"
+              alt=""
+              aria-hidden="true"
+              className="hidden"
+            />
+          </div>
+
+          <div
+            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5"
+            style={{
+              border: "1px solid rgba(74,222,128,0.28)",
+              background: "rgba(13,28,36,0.65)",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ background: "#4ade80" }}
+            />
+            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#4ade80" }}>
               {t.hero.badge}
             </span>
           </div>
 
           <h1
-            className="font-extrabold leading-tight mb-4 max-w-3xl text-text-primary"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)" }}
+            className="font-extrabold leading-tight mb-4 max-w-3xl"
+            style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)", color: "#f0f8ff" }}
           >
             {t.hero.heading1}
             <br />
-            <span className="text-text-primary">
+            <span
+              style={{
+                background: "linear-gradient(90deg, #fbe2a7 0%, #fbe2a7 45%, #4ade80 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
+            >
               {t.hero.heading2}
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg mb-7 max-w-xl leading-relaxed text-text-secondary font-normal">
+          <p
+            className="text-base mb-7 max-w-lg leading-relaxed"
+            style={{ color: "#a8bec9" }}
+          >
             {t.hero.subheading}
           </p>
 
@@ -475,11 +522,20 @@ export default function LandingPage({
                 key={lang.key}
                 type="button"
                 onClick={() => setSelectedLang(lang.key)}
-                className={`text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all border ${
+                className="text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all"
+                style={
                   selectedLang === lang.key
-                    ? "border-accent text-slate-900 bg-accent font-semibold shadow-md"
-                    : "border-border bg-surface text-text-secondary hover:border-accent/50 hover:text-text-primary hover:bg-surface-2"
-                }`}
+                    ? {
+                        border: "1px solid rgba(251,226,167,0.6)",
+                        color: "#fbe2a7",
+                        background: "rgba(251,226,167,0.12)",
+                      }
+                    : {
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        color: "#a8bec9",
+                        background: "rgba(13,28,36,0.4)",
+                      }
+                }
               >
                 {lang.label}
               </button>
@@ -491,7 +547,12 @@ export default function LandingPage({
             <button
               type="button"
               onClick={() => setShowGetStartedModal(true)}
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-200 active:scale-95 shadow-xl bg-accent text-slate-900 hover:opacity-95 cursor-pointer hover:shadow-accent/25"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-200 active:scale-95"
+              style={{
+                background: "linear-gradient(135deg, #fbe2a7 0%, #f0d090 100%)",
+                color: "#0d1c24",
+                boxShadow: "0 0 40px rgba(251,226,167,0.3), 0 4px 20px rgba(0,0,0,0.4)",
+              }}
             >
               <span>{t.hero.getStarted}</span>
             </button>

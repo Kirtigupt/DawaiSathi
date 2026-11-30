@@ -692,12 +692,24 @@ export function findAlternativesForProduct(
   const primarySalt = words.find((w) => !skip.has(w) && !/^\d+$/.test(w)) || "";
   if (!primarySalt || primarySalt.length < 3) return [];
 
-  const candidates = DATA.filter(
-    (x) =>
-      x.drug_code !== product.drug_code &&
-      x.mrp > 0 &&
-      x.generic_name.toLowerCase().includes(primarySalt)
-  );
+  const prodLower = product.generic_name.toLowerCase();
+  const prodIsCombo =
+    prodLower.includes(" and ") ||
+    prodLower.includes(",") ||
+    prodLower.includes("+");
+
+  const candidates = DATA.filter((x) => {
+    if (x.drug_code === product.drug_code || x.mrp <= 0) return false;
+    const xLower = x.generic_name.toLowerCase();
+    if (!xLower.includes(primarySalt)) return false;
+    if (!prodIsCombo) {
+      // Never suggest multi-ingredient combinations as alternatives for a single-salt medicine
+      const xIsCombo =
+        xLower.includes(" and ") || xLower.includes(",") || xLower.includes("+");
+      if (xIsCombo) return false;
+    }
+    return true;
+  });
 
   candidates.sort((a, b) => {
     const aLower = a.generic_name.toLowerCase();
@@ -912,22 +924,63 @@ export function searchJanaushadhiDetailed(
   const keyTokens = tokenize(targetNorm).filter((t) => t.length >= 2);
   const keySynTokens = tokenize(targetNormSyn).filter((t) => t.length >= 2);
 
+  const isSingleSaltBrand = Boolean(
+    brandInfo &&
+      !/(\band\b|\bwith\b|\+|,)/i.test(brandInfo.generic)
+  );
+  const SALT_STOPWORDS = new Set([
+    "and",
+    "with",
+    "ip",
+    "usp",
+    "bp",
+    "hydrochloride",
+    "hcl",
+    "sodium",
+    "potassium",
+    "calcium",
+    "maleate",
+    "tartrate",
+    "succinate",
+    "fumarate",
+    "mesylate",
+    "besylate",
+    "er",
+    "sr",
+    "xr",
+    "cr",
+  ]);
+  const brandSaltTokens = brandInfo
+    ? tokenize(normalizeSynonyms(brandInfo.generic)).filter(
+        (t) => t.length >= 3 && !SALT_STOPWORDS.has(t)
+      )
+    : [];
+
   const directMatches: JanaushadhiMatch[] = [];
 
   for (let i = 0; i < DATA.length; i++) {
     const product = DATA[i];
     const { tokens, synTokens, normalized, normSyn } = NORMALIZED_CACHE[i];
 
+    const isCombo =
+      normalized.includes(" and ") ||
+      normalized.includes(",") ||
+      normalized.includes("+");
+
     // Strict Clinical Salt Verification:
     // When a brand or specific salt is matched, only include products that genuinely contain
-    // the target active generic salt. Never present an unrelated drug as an equivalent.
+    // ALL target active generic salts. For single-salt brands, exclude multi-salt combinations.
     if (brandInfo) {
-      const brandSaltTokens = tokenize(normalizeSynonyms(brandInfo.generic));
-      const hasSaltMatch = brandSaltTokens.some(
-        (st) => normalized.includes(st) || normSyn.includes(st)
-      );
-      if (!hasSaltMatch) {
-        continue; // Exclude unrelated medicines immediately
+      if (isSingleSaltBrand && isCombo) {
+        continue;
+      }
+      const hasAllSalts =
+        brandSaltTokens.length > 0 &&
+        brandSaltTokens.every(
+          (st) => normalized.includes(st) || normSyn.includes(st)
+        );
+      if (!hasAllSalts) {
+        continue; // Exclude unrelated or partial-salt medicines immediately
       }
     }
 
@@ -1028,38 +1081,40 @@ export function searchJanaushadhiDetailed(
     }
   }
 
+  // If a specific strength was requested/resolved and exact-strength matches exist,
+  // exclude mismatched strengths so patients only see true equivalents.
+  let filteredDirect = directMatches;
+  if (targetStrength && directMatches.length > 0) {
+    const strengthRegex = new RegExp(`\\b${targetStrength}\\s*(mg|g|ml|mcg|iu)?\\b`);
+    const exactStrengthMatches = directMatches.filter((m) =>
+      strengthRegex.test(normalize(m.product.generic_name))
+    );
+    if (exactStrengthMatches.length > 0) {
+      filteredDirect = exactStrengthMatches;
+    }
+  }
+
   // Sort direct matches by score descending
-  directMatches.sort((a, b) => b.score - a.score);
+  filteredDirect.sort((a, b) => b.score - a.score);
 
   // Normalize scores to 0..1 range
-  const normalizedDirect = directMatches.map((m) => ({
+  const normalizedDirect = filteredDirect.map((m) => ({
     ...m,
     score: Math.min(1, Math.max(0.35, Number((m.score / 200).toFixed(3)))),
   }));
 
-  // 3. Fallback fuzzy search if matches are fewer than limit
+  // 3. Fallback fuzzy search ONLY when not already resolved to a specific brand
   let finalMatches: JanaushadhiMatch[];
-  if (normalizedDirect.length >= limit) {
+  if (brandInfo || normalizedDirect.length >= limit) {
     finalMatches = normalizedDirect.slice(0, limit);
   } else {
     const seenSr = new Set(normalizedDirect.map((d) => d.product.sr_no));
     const fuzzy = matchJanaushadhi(searchTarget, limit * 2, 0.40)
       .filter((m) => !seenSr.has(m.product.sr_no))
-      .filter((m) => {
-        if (brandInfo) {
-          const brandSaltTokens = tokenize(normalizeSynonyms(brandInfo.generic));
-          const prodNorm = normalize(m.product.generic_name);
-          const prodSyn = normalizeSynonyms(m.product.generic_name);
-          return brandSaltTokens.some(
-            (st) => prodNorm.includes(st) || prodSyn.includes(st)
-          );
-        }
-        return true;
-      })
       .map((m) => ({
         ...m,
-        matchedBrand: brandInfo ? brandInfo.brand : undefined,
-        genericEquivalent: brandInfo ? brandInfo.generic : undefined,
+        matchedBrand: undefined,
+        genericEquivalent: undefined,
       }));
     finalMatches = [...normalizedDirect, ...fuzzy].slice(0, limit);
   }
