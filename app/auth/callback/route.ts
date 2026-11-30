@@ -22,11 +22,11 @@ function getRequestOrigin(request: NextRequest): string {
   if (forwardedHost) {
     return `${forwardedProto}://${forwardedHost}`;
   }
+  if (url.origin && url.origin !== "null") {
+    return url.origin;
+  }
   if (process.env.NEXT_PUBLIC_SITE_URL) {
     return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  }
-  if (url.origin && !url.origin.includes("localhost") && !url.origin.includes("127.0.0.1")) {
-    return url.origin;
   }
   return "https://dawai-sathi.vercel.app";
 }
