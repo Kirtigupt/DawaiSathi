@@ -550,8 +550,8 @@ export default function LandingPage({
                 onClick={() => setSelectedLang(lang.key)}
                 className={
                   isDark
-                    ? "text-xs px-3 py-1 rounded-full transition-all whitespace-nowrap"
-                    : `text-xs px-3 py-1 rounded-full transition-all whitespace-nowrap border ${
+                    ? "text-xs font-medium px-3 py-1 min-w-[58px] text-center rounded-full transition-all whitespace-nowrap"
+                    : `text-xs font-medium px-3 py-1 min-w-[58px] text-center rounded-full transition-all whitespace-nowrap border ${
                         selectedLang === lang.key
                           ? "border-accent bg-accent text-white font-semibold shadow-sm"
                           : "border-border bg-surface text-text-secondary hover:border-accent/50 hover:text-text-primary hover:bg-surface-2"
