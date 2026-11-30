@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import AuthModal from "@/components/AuthModal";
 import { useAuth } from "@/components/AuthProvider";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useTheme } from "@/components/ThemeProvider";
 import WalkthroughModal from "@/components/WalkthroughModal";
 import type { Language } from "@/types";
 import type { SiteLanguage } from "@/lib/ui-translations";
@@ -167,6 +168,8 @@ export default function LandingPage({
 }) {
   const router = useRouter();
   const { user: navUser, authLoading, signOut } = useAuth();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [siteLang, setSiteLang] = useState<SiteLanguage>(siteLanguage);
   const [selectedLang, setSelectedLang] = useState<Language>(siteLanguage === "hindi" ? "hindi" : "english");
 
@@ -447,23 +450,31 @@ export default function LandingPage({
 
       {/* HERO */}
       <section
-        className="min-h-screen flex flex-col relative overflow-hidden"
-        style={{
-          backgroundImage: "url('/background/dawaisathi_minimalist_background.png')",
-          backgroundSize: "cover",
-          backgroundPosition: `50% ${-parallaxY * 0.3}px`,
-          backgroundColor: "#0d1c24",
-        }}
+        className="min-h-screen flex flex-col relative overflow-hidden bg-background"
+        style={
+          isDark
+            ? {
+                backgroundImage: "url('/background/dawaisathi_minimalist_background.png')",
+                backgroundSize: "cover",
+                backgroundPosition: `50% ${-parallaxY * 0.3}px`,
+                backgroundColor: "#0d1c24",
+              }
+            : {
+                backgroundColor: "var(--background)",
+              }
+        }
       >
-        {/* Gradient overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(to bottom, rgba(13,28,36,0.2) 0%, transparent 34%, rgba(13,28,36,0.86) 55%, #0d1c24 73%)",
-            zIndex: 1,
-          }}
-        />
+        {/* Gradient overlay (dark mode only) */}
+        {isDark && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(13,28,36,0.2) 0%, transparent 34%, rgba(13,28,36,0.86) 55%, #0d1c24 73%)",
+              zIndex: 1,
+            }}
+          />
+        )}
 
         <div className="h-[14vh] sm:h-[18vh]" />
 
@@ -471,43 +482,57 @@ export default function LandingPage({
           className="relative flex flex-col items-center px-6 pb-16 text-center"
           style={{ zIndex: 2 }}
         >
-          {/* Pill / capsule hero image */}
-          <div className="mb-2 -mt-4 pointer-events-none select-none" style={{ height: 120 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/background/dawaisathi_minimalist_background.png"
-              alt=""
-              aria-hidden="true"
-              className="hidden"
-            />
-          </div>
+          {/* Spacer in dark mode for hero capsule artwork */}
+          {isDark && (
+            <div className="mb-2 -mt-4 pointer-events-none select-none" style={{ height: 120 }} />
+          )}
 
           <div
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5"
-            style={{
-              border: "1px solid rgba(74,222,128,0.28)",
-              background: "rgba(13,28,36,0.65)",
-              backdropFilter: "blur(8px)",
-            }}
+            className={
+              isDark
+                ? "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5"
+                : "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-600/25 bg-emerald-500/10"
+            }
+            style={
+              isDark
+                ? {
+                    border: "1px solid rgba(74,222,128,0.28)",
+                    background: "rgba(13,28,36,0.65)",
+                    backdropFilter: "blur(8px)",
+                  }
+                : undefined
+            }
           >
             <span
               className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: "#4ade80" }}
+              style={{ background: isDark ? "#4ade80" : "#059669" }}
             />
-            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: "#4ade80" }}>
+            <span
+              className={`text-xs font-semibold tracking-widest uppercase ${
+                isDark ? "" : "text-emerald-700"
+              }`}
+              style={isDark ? { color: "#4ade80" } : undefined}
+            >
               {t.hero.badge}
             </span>
           </div>
 
           <h1
-            className="font-extrabold leading-tight mb-4 max-w-3xl"
-            style={{ fontSize: "clamp(2rem, 5vw, 3.4rem)", color: "#f0f8ff" }}
+            className={`font-extrabold leading-tight mb-4 max-w-3xl ${
+              isDark ? "" : "text-text-primary"
+            }`}
+            style={{
+              fontSize: "clamp(2rem, 5vw, 3.4rem)",
+              ...(isDark ? { color: "#f0f8ff" } : {}),
+            }}
           >
             {t.hero.heading1}
             <br />
             <span
               style={{
-                background: "linear-gradient(90deg, #fbe2a7 0%, #fbe2a7 45%, #4ade80 100%)",
+                background: isDark
+                  ? "linear-gradient(90deg, #fbe2a7 0%, #fbe2a7 45%, #4ade80 100%)"
+                  : "linear-gradient(90deg, #b45309 0%, #d97706 45%, #059669 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -518,8 +543,10 @@ export default function LandingPage({
           </h1>
 
           <p
-            className="text-base mb-7 max-w-lg leading-relaxed"
-            style={{ color: "#a8bec9" }}
+            className={`text-base mb-7 max-w-lg leading-relaxed ${
+              isDark ? "" : "text-text-secondary"
+            }`}
+            style={isDark ? { color: "#a8bec9" } : undefined}
           >
             {t.hero.subheading}
           </p>
@@ -531,19 +558,29 @@ export default function LandingPage({
                 key={lang.key}
                 type="button"
                 onClick={() => setSelectedLang(lang.key)}
-                className="text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all"
+                className={
+                  isDark
+                    ? "text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all"
+                    : `text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition-all border ${
+                        selectedLang === lang.key
+                          ? "border-accent bg-accent text-white font-semibold shadow-sm"
+                          : "border-border bg-surface text-text-secondary hover:border-accent/50 hover:text-text-primary hover:bg-surface-2"
+                      }`
+                }
                 style={
-                  selectedLang === lang.key
-                    ? {
-                        border: "1px solid rgba(251,226,167,0.6)",
-                        color: "#fbe2a7",
-                        background: "rgba(251,226,167,0.12)",
-                      }
-                    : {
-                        border: "1px solid rgba(255,255,255,0.12)",
-                        color: "#a8bec9",
-                        background: "rgba(13,28,36,0.4)",
-                      }
+                  isDark
+                    ? selectedLang === lang.key
+                      ? {
+                          border: "1px solid rgba(251,226,167,0.6)",
+                          color: "#fbe2a7",
+                          background: "rgba(251,226,167,0.12)",
+                        }
+                      : {
+                          border: "1px solid rgba(255,255,255,0.12)",
+                          color: "#a8bec9",
+                          background: "rgba(13,28,36,0.4)",
+                        }
+                    : undefined
                 }
               >
                 {lang.label}
@@ -556,12 +593,18 @@ export default function LandingPage({
             <button
               type="button"
               onClick={() => setShowGetStartedModal(true)}
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-200 active:scale-95"
-              style={{
-                background: "linear-gradient(135deg, #fbe2a7 0%, #f0d090 100%)",
-                color: "#0d1c24",
-                boxShadow: "0 0 40px rgba(251,226,167,0.3), 0 4px 20px rgba(0,0,0,0.4)",
-              }}
+              className={`inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-200 active:scale-95 ${
+                isDark ? "" : "bg-accent text-white shadow-lg hover:opacity-95 cursor-pointer"
+              }`}
+              style={
+                isDark
+                  ? {
+                      background: "linear-gradient(135deg, #fbe2a7 0%, #f0d090 100%)",
+                      color: "#0d1c24",
+                      boxShadow: "0 0 40px rgba(251,226,167,0.3), 0 4px 20px rgba(0,0,0,0.4)",
+                    }
+                  : undefined
+              }
             >
               <span>{t.hero.getStarted}</span>
             </button>
