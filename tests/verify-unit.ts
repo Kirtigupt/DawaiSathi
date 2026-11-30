@@ -190,6 +190,16 @@ assert.ok(
   ),
   "All Lenol ER generic results must strictly contain Paracetamol"
 );
+assert.ok(
+  searchLenolER.results.every(
+    (r) => !r.product.generic_name.toLowerCase().includes(" and ")
+  ),
+  "Lenol ER results must not include combination drugs"
+);
+assert.ok(
+  searchLenolER.results.every((r) => r.product.generic_name.includes("650")),
+  "Lenol ER results must all be 650 mg strength"
+);
 
 const searchLanol = searchJanaushadhiDetailed("lanol er", 5);
 assert.equal(searchLanol.matchedBrand, "Lanol ER");

@@ -67,6 +67,102 @@ export interface UiContent {
     viewAlternatives: string;
     hideAlternatives: string;
     explainThis: string;
+    pmbjpGeneric: string;
+    noResults: string;
+    clearSearch: string;
+    loading: string;
+  };
+  landing: {
+    statsBar: {
+      languages: string;
+      generics: string;
+      responseTime: string;
+      freeForever: string;
+    };
+    problem: {
+      label: string;
+      heading: string;
+      p1: string;
+      p2: string;
+      cards: string[];
+    };
+    howItWorks: {
+      label: string;
+      heading1: string;
+      heading2: string;
+      subtitle: string;
+      steps: { n: string; title: string; desc: string }[];
+    };
+    languagesSection: {
+      label: string;
+      heading: string;
+      subtitle: string;
+    };
+    featuresSection: {
+      label: string;
+      heading: string;
+      subtitle: string;
+      highlightBadge: string;
+      highlightTitle: string;
+      highlightDesc: string;
+      highlightItems: string[];
+      freeBadge: string;
+      cards: { title: string; desc: string }[];
+    };
+    cta: {
+      heading: string;
+      subtitle: string;
+      button: string;
+      disclaimer: string;
+    };
+    footer: {
+      subtitle: string;
+      disclaimer: string;
+      privacy: string;
+      terms: string;
+      disclaimerLink: string;
+      madeForIndia: string;
+    };
+  };
+  app: {
+    newSearch: string;
+    quickGuide: string;
+    history: string;
+    myHistory: string;
+    askPharmacist: string;
+    pharmacistPortal: string;
+    logout: string;
+    account: string;
+    step1of2: string;
+    step2of2: string;
+    continueToInput: string;
+    languageLabel: string;
+    examplesLabel: string;
+    clear: string;
+    nearbyTitle: string;
+    nearbySubtitle: string;
+    liveLocation: string;
+    prescriptionAuthTitle: string;
+    prescriptionAuthSubtitle: string;
+    prescriptionAuthBadge: string;
+  };
+  authModal: {
+    title: string;
+    subtitle: string;
+    mobileLabel: string;
+    mobileOptional: string;
+    continueGoogle: string;
+    redirectingGoogle: string;
+    quickTourBtn: string;
+    continueViewing: string;
+    securedVia: string;
+    agreePrefix: string;
+    terms: string;
+    privacy: string;
+    feature1: string;
+    feature2: string;
+    feature3: string;
+    feature4: string;
   };
   tour: {
     step1Title: string;
@@ -165,6 +261,155 @@ export const UI_TRANSLATIONS: Record<SiteLanguage, UiContent> = {
       viewAlternatives: "View alternative strengths & packs",
       hideAlternatives: "Hide alternatives",
       explainThis: "Explain this →",
+      pmbjpGeneric: "PMBJP Generic Medicine",
+      noResults: "No matching Jan Aushadhi generic found for this query.",
+      clearSearch: "Clear search",
+      loading: "Searching official PMBJP catalog...",
+    },
+    landing: {
+      statsBar: {
+        languages: "Indian Languages",
+        generics: "Jan Aushadhi Generics",
+        responseTime: "Response Time",
+        freeForever: "Free Forever",
+      },
+      problem: {
+        label: "The Problem",
+        heading: "73 crore Indians can't read their prescription",
+        p1: "Most medicine labels, prescriptions, and leaflets in India are written in English — a language that the majority of patients don't fully read or understand.",
+        p2: "This creates confusion, missed doses, and unnecessary spending. DawaiSathi bridges that gap — instantly, in your own mother tongue, with government generic alternatives.",
+        cards: [
+          "Indians don't read English fluently",
+          "Official languages in India",
+          "Medication errors from misunderstanding",
+          "Time to get a clear explanation",
+        ],
+      },
+      howItWorks: {
+        label: "Simple Process",
+        heading1: "From photo to understanding",
+        heading2: "in 3 steps",
+        subtitle: "Works for everyone. No medical knowledge required — completely free.",
+        steps: [
+          {
+            n: "01",
+            title: "Type or photograph",
+            desc: "Type a medicine name, upload a blister strip photo, or scan a full multi-medicine prescription.",
+          },
+          {
+            n: "02",
+            title: "AI reads & checks generics",
+            desc: "Our AI identifies the medicine, extracts its active salt, and matches cheaper PMBJP Jan Aushadhi generics.",
+          },
+          {
+            n: "03",
+            title: "Explained in your language",
+            desc: "Get a clear, jargon-free explanation in any of 11 Indian languages — plus follow-up chat and nearby pharmacies.",
+          },
+        ],
+      },
+      languagesSection: {
+        label: "11 Languages",
+        heading: "One app. Every Indian tongue.",
+        subtitle: "The same medicine, explained clearly — in whichever language your family speaks.",
+      },
+      featuresSection: {
+        label: "Free Features",
+        heading: "Completely free for every Indian family",
+        subtitle: "Every AI medicine assistance tool on DawaiSathi is 100% free with unlimited explanations — no subscriptions, no paywalls, and no signup required to try.",
+        highlightBadge: "₹0 · 100% Free Access",
+        highlightTitle: "All AI medicine tools & pharmacist request workflow included",
+        highlightDesc: "Use unlimited medicine explanations, photo & prescription scanning, follow-up AI chat, and generic comparisons without paying or creating an account. Sign in to sync cloud history or submit a free pharmacist request.",
+        highlightItems: [
+          "Unlimited medicine explanations",
+          "All 11 Indian languages",
+          "Prescription & strip photo OCR",
+          "AI follow-up medicine chat",
+          "Jan Aushadhi price finder",
+          "Free pharmacist request flow",
+        ],
+        freeBadge: "Free",
+        cards: [
+          {
+            title: "11 Indian Languages",
+            desc: "Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, and Telugu.",
+          },
+          {
+            title: "Smart Photo & Strip OCR",
+            desc: "Point your camera at any blister strip, bottle, or box — works even when tilted or slightly blurry.",
+          },
+          {
+            title: "Prescription Scanner",
+            desc: "Upload an entire printed or handwritten prescription to extract and explain up to 8 medicines together.",
+          },
+          {
+            title: "Jan Aushadhi Generic Savings",
+            desc: "Matches 2,439 official PMBJP government generic medicines so you can compare affordable alternatives.",
+          },
+          {
+            title: "Follow-up Medicine Chat",
+            desc: "Ask follow-up questions about food timing, side effects, and precautions in your own language.",
+          },
+          {
+            title: "Free Pharmacist Request",
+            desc: "Request a free pharmacist callback or chat when pharmacists are online, plus locate nearby medical stores.",
+          },
+        ],
+      },
+      cta: {
+        heading: "Ready to understand your medicine?",
+        subtitle: "Join Indian families who now understand their prescriptions clearly — completely free, in their own language.",
+        button: "Explain My Medicine",
+        disclaimer: "Free, unlimited explanations · 11 Indian languages · Works instantly",
+      },
+      footer: {
+        subtitle: "— Medicine Companion",
+        disclaimer: "For information only — not medical advice. Always consult your doctor.",
+        privacy: "Privacy",
+        terms: "Terms",
+        disclaimerLink: "Disclaimer",
+        madeForIndia: "Made for India",
+      },
+    },
+    app: {
+      newSearch: "New search",
+      quickGuide: "Quick Guide",
+      history: "History",
+      myHistory: "My History",
+      askPharmacist: "Ask a Pharmacist",
+      pharmacistPortal: "Pharmacist Portal",
+      logout: "Logout",
+      account: "Account",
+      step1of2: "Step 1 of 2",
+      step2of2: "Step 2 of 2",
+      continueToInput: "Continue to Medicine Input →",
+      languageLabel: "Language:",
+      examplesLabel: "Examples:",
+      clear: "Clear",
+      nearbyTitle: "📍 Nearby Healthcare Places",
+      nearbySubtitle: "Find Jan Aushadhi Kendras, pharmacies, clinics, and hospitals around you",
+      liveLocation: "Live Location Search",
+      prescriptionAuthTitle: "Sign in to Scan Prescriptions",
+      prescriptionAuthSubtitle: "Prescription photo scanning requires a free DawaiSathi account. Sign in to extract and understand all your medicines.",
+      prescriptionAuthBadge: "Account Required",
+    },
+    authModal: {
+      title: "Sign in to DawaiSathi",
+      subtitle: "Sync your medicine history & pharmacist chats",
+      mobileLabel: "Mobile number",
+      mobileOptional: "(optional — for pharmacist callbacks)",
+      continueGoogle: "Continue with Google",
+      redirectingGoogle: "Redirecting to Google…",
+      quickTourBtn: "Take a quick 1-min interactive tour",
+      continueViewing: "Continue viewing current result",
+      securedVia: "Secured via Google OAuth 2.0",
+      agreePrefix: "By continuing, you agree to our",
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
+      feature1: "Unlimited AI medicine explanations",
+      feature2: "Prescription & packaging photo scanner",
+      feature3: "Synced search history on all devices",
+      feature4: "Free verified pharmacist callbacks",
     },
     tour: {
       step1Title: "Search & Understand Any Medicine",
@@ -266,6 +511,155 @@ export const UI_TRANSLATIONS: Record<SiteLanguage, UiContent> = {
       viewAlternatives: "अन्य स्ट्रेंथ और पैक देखें",
       hideAlternatives: "विकल्प छुपाएं",
       explainThis: "इसकी जानकारी देखें →",
+      pmbjpGeneric: "PMBJP जेनेरिक दवा",
+      noResults: "इस खोज के लिए कोई जन औषधि जेनेरिक दवा नहीं मिली।",
+      clearSearch: "खोज साफ़ करें",
+      loading: "आधिकारिक PMBJP सूची में खोज रहे हैं...",
+    },
+    landing: {
+      statsBar: {
+        languages: "भारतीय भाषाएं",
+        generics: "जन औषधि दवाएं",
+        responseTime: "जवाब का समय",
+        freeForever: "हमेशा निःशुल्क",
+      },
+      problem: {
+        label: "समस्या",
+        heading: "73 करोड़ भारतीय अपना मेडिकल पर्चा नहीं पढ़ पाते",
+        p1: "भारत में ज़्यादातर दवाइयों के रैपर, पर्चे और जानकारी अंग्रेजी में होती है — एक ऐसी भाषा जिसे अधिकतर मरीज़ पूरी तरह पढ़ या समझ नहीं पाते।",
+        p2: "इससे भ्रम, खुराक छूटने और बेवजह ज़्यादा खर्च की समस्या होती है। दवाई साथी इस दूरी को मिटाता है — तुरंत, आपकी अपनी मातृभाषा में और सस्ते सरकारी जेनेरिक विकल्पों के साथ।",
+        cards: [
+          "भारतीय अंग्रेजी धाराप्रवाह नहीं पढ़ पाते",
+          "भारत की आधिकारिक भाषाएं",
+          "गलतफहमी से होने वाली दवा संबंधी गलतियाँ",
+          "सही जानकारी पाने का समय",
+        ],
+      },
+      howItWorks: {
+        label: "सरल प्रक्रिया",
+        heading1: "फोटो से सही समझ तक",
+        heading2: "सिर्फ 3 आसान चरणों में",
+        subtitle: "सभी के लिए आसान। किसी मेडिकल ज्ञान की ज़रूरत नहीं — पूरी तरह मुफ़्त।",
+        steps: [
+          {
+            n: "01",
+            title: "नाम लिखें या फोटो खींचें",
+            desc: "दवा का नाम टाइप करें, पत्ते की फोटो अपलोड करें, या डॉक्टर का पूरा पर्चा स्कैन करें।",
+          },
+          {
+            n: "02",
+            title: "AI पहचान और जेनेरिक मिलान",
+            desc: "हमारा AI दवा को पहचानता है, उसका असली सॉल्ट निकालता है और सस्ते PMBJP जन औषधि विकल्प खोजता है।",
+          },
+          {
+            n: "03",
+            title: "आपकी अपनी भाषा में जानकारी",
+            desc: "11 भारतीय भाषाओं में से किसी में भी सरल और स्पष्ट जानकारी पाएं — साथ में फॉलो-अप चैट और नज़दीकी मेडिकल स्टोर।",
+          },
+        ],
+      },
+      languagesSection: {
+        label: "11 भाषाएं",
+        heading: "एक ऐप। हर भारतीय भाषा।",
+        subtitle: "वही दवा, सरल शब्दों में समझाई गई — जिस भी भाषा में आपका परिवार बात करता है।",
+      },
+      featuresSection: {
+        label: "निःशुल्क सुविधाएं",
+        heading: "हर भारतीय परिवार के लिए पूरी तरह मुफ़्त",
+        subtitle: "दवाई साथी पर हर AI दवा सहायता सुविधा बिना किसी शुल्क के उपलब्ध है — न कोई सब्सक्रिप्शन, न कोई छुपा हुआ चार्ज।",
+        highlightBadge: "₹0 · 100% निःशुल्क",
+        highlightTitle: "सभी AI दवा टूल्स और फार्मासिस्ट सहायता शामिल",
+        highlightDesc: "असीमित दवा जानकारी, फोटो और पर्चा स्कैनिंग, फॉलो-अप AI चैट और जेनेरिक कीमत तुलना का उपयोग बिना किसी शुल्क के करें।",
+        highlightItems: [
+          "असीमित दवा जानकारी",
+          "सभी 11 भारतीय भाषाएं",
+          "पर्चा और दवा पत्ते की फोटो स्कैन",
+          "AI फॉलो-अप दवा चैट",
+          "जन औषधि कीमत खोजक",
+          "निःशुल्क फार्मासिस्ट सहायता",
+        ],
+        freeBadge: "मुफ़्त",
+        cards: [
+          {
+            title: "11 भारतीय भाषाएं",
+            desc: "हिंदी, अंग्रेजी, बंगाली, गुजराती, कन्नड़, मलयालम, मराठी, उड़िया, पंजाबी, तमिल और तेलुगु।",
+          },
+          {
+            title: "स्मार्ट फोटो और स्ट्रिप OCR",
+            desc: "दवा के पत्ते, शीशी या डिब्बे की फोटो खींचें — हल्की धुंधली या तिरछी फोटो पर भी काम करता है।",
+          },
+          {
+            title: "पर्चा स्कैनर",
+            desc: "छपे या हाथ से लिखे डॉक्टर के पूरे पर्चे को अपलोड करें और एक साथ 8 दवाओं की जानकारी पाएं।",
+          },
+          {
+            title: "जन औषधि जेनेरिक बचत",
+            desc: "2,439 आधिकारिक PMBJP सरकारी जेनेरिक दवाओं से मिलान कर सस्ते विकल्पों की तुलना करें।",
+          },
+          {
+            title: "फॉलो-अप दवा चैट",
+            desc: "खाने का समय, दुष्प्रभाव और सावधानियों से जुड़े सवाल अपनी भाषा में पूछें।",
+          },
+          {
+            title: "निःशुल्क फार्मासिस्ट सहायता",
+            desc: "जरूरत पड़ने पर फार्मासिस्ट से मुफ़्त कॉलबैक या चैट का अनुरोध करें और नज़दीकी स्टोर खोजें।",
+          },
+        ],
+      },
+      cta: {
+        heading: "अपनी दवा को समझने के लिए तैयार हैं?",
+        subtitle: "उन भारतीय परिवारों से जुड़ें जो अब अपने पर्चे और दवाओं को अपनी भाषा में स्पष्ट समझते हैं — पूरी तरह मुफ़्त।",
+        button: "दवाई समझें",
+        disclaimer: "निःशुल्क, असीमित जानकारी · 11 भारतीय भाषाएं · तुरंत परिणाम",
+      },
+      footer: {
+        subtitle: "— आपका दवाई साथी",
+        disclaimer: "केवल जानकारी के लिए — यह डॉक्टरी सलाह नहीं है। हमेशा अपने डॉक्टर से परामर्श लें।",
+        privacy: "गोपनीयता",
+        terms: "शर्तें",
+        disclaimerLink: "अस्वीकरण",
+        madeForIndia: "भारत के लिए निर्मित",
+      },
+    },
+    app: {
+      newSearch: "नई खोज",
+      quickGuide: "त्वरित गाइड",
+      history: "इतिहास",
+      myHistory: "मेरा इतिहास",
+      askPharmacist: "फार्मासिस्ट से पूछें",
+      pharmacistPortal: "फार्मासिस्ट पोर्टल",
+      logout: "लॉगआउट",
+      account: "खाता",
+      step1of2: "चरण 1 / 2",
+      step2of2: "चरण 2 / 2",
+      continueToInput: "दवा दर्ज करने पर जाएं →",
+      languageLabel: "भाषा:",
+      examplesLabel: "उदाहरण:",
+      clear: "साफ़ करें",
+      nearbyTitle: "📍 नज़दीकी स्वास्थ्य केंद्र",
+      nearbySubtitle: "अपने आस-पास के जन औषधि केंद्र, मेडिकल स्टोर, क्लिनिक और अस्पताल खोजें",
+      liveLocation: "लाइव लोकेशन खोज",
+      prescriptionAuthTitle: "पर्चा स्कैन करने के लिए साइन इन करें",
+      prescriptionAuthSubtitle: "पर्चा स्कैन करने के लिए मुफ़्त दवाई साथी खाता आवश्यक है। सभी दवाएं समझने के लिए साइन इन करें।",
+      prescriptionAuthBadge: "खाता आवश्यक",
+    },
+    authModal: {
+      title: "दवाई साथी में साइन इन करें",
+      subtitle: "अपना दवा इतिहास और फार्मासिस्ट चैट सिंक करें",
+      mobileLabel: "मोबाइल नंबर",
+      mobileOptional: "(वैकल्पिक — फार्मासिस्ट कॉलबैक के लिए)",
+      continueGoogle: "Google के साथ जारी रखें",
+      redirectingGoogle: "Google पर जा रहे हैं…",
+      quickTourBtn: "1 मिनट का इंटरैक्टिव टूर देखें",
+      continueViewing: "वर्तमान परिणाम देखना जारी रखें",
+      securedVia: "Google OAuth 2.0 द्वारा सुरक्षित",
+      agreePrefix: "जारी रखकर, आप हमारी",
+      terms: "सेवा की शर्तें",
+      privacy: "गोपनीयता नीति",
+      feature1: "असीमित AI दवा जानकारी",
+      feature2: "पर्चा और दवा पैकेट फोटो स्कैनर",
+      feature3: "सभी डिवाइस पर सिंक किया गया खोज इतिहास",
+      feature4: "प्रमाणित फार्मासिस्ट से मुफ़्त कॉलबैक",
     },
     tour: {
       step1Title: "किसी भी दवाई को सरल शब्दों में समझें",

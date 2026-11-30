@@ -573,15 +573,15 @@ export default function LandingPage({
       <section className="bg-surface-2/70 border-y border-border py-10">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
           {[
-            { countTo: 11, suffix: "", display: null, label: "Indian Languages" },
+            { countTo: 11, suffix: "", display: null, label: t.landing.statsBar.languages },
             {
               countTo: 2439,
               suffix: "",
               display: null,
-              label: "Jan Aushadhi Generics",
+              label: t.landing.statsBar.generics,
             },
-            { countTo: null, suffix: "", display: "<10s", label: "Response Time" },
-            { countTo: null, suffix: "", display: "100%", label: "Free Forever" },
+            { countTo: null, suffix: "", display: "<10s", label: t.landing.statsBar.responseTime },
+            { countTo: null, suffix: "", display: "100%", label: t.landing.statsBar.freeForever },
           ].map(({ countTo, suffix, display, label }, i) => (
             <div key={label} data-reveal data-delay={String(i + 1)}>
               <p
@@ -607,22 +607,18 @@ export default function LandingPage({
         <div className="max-w-6xl mx-auto">
           <div className="grid sm:grid-cols-2 gap-12 items-center">
             <div data-reveal="left">
-              <SectionLabel>The Problem</SectionLabel>
+              <SectionLabel>{t.landing.problem.label}</SectionLabel>
               <h2
                 className="font-bold leading-tight mb-5 text-text-primary"
                 style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)" }}
               >
-                73 crore Indians can&apos;t read their prescription
+                {t.landing.problem.heading}
               </h2>
               <p className="leading-relaxed mb-4 text-text-secondary">
-                Most medicine labels, prescriptions, and leaflets in India are
-                written in English — a language that the majority of patients
-                don&apos;t fully read or understand.
+                {t.landing.problem.p1}
               </p>
               <p className="leading-relaxed text-text-secondary">
-                This creates confusion, missed doses, and unnecessary spending.
-                DawaiSathi bridges that gap — instantly, in your own mother
-                tongue, with government generic alternatives.
+                {t.landing.problem.p2}
               </p>
             </div>
 
@@ -632,25 +628,25 @@ export default function LandingPage({
                   countTo: 73,
                   suffix: " Cr",
                   display: null,
-                  desc: "Indians don't read English fluently",
+                  desc: t.landing.problem.cards[0],
                 },
                 {
                   countTo: 22,
                   suffix: "",
                   display: null,
-                  desc: "Official languages in India",
+                  desc: t.landing.problem.cards[1],
                 },
                 {
                   countTo: 40,
                   suffix: "%",
                   display: null,
-                  desc: "Medication errors from misunderstanding",
+                  desc: t.landing.problem.cards[2],
                 },
                 {
                   countTo: null,
                   suffix: "",
                   display: "10s",
-                  desc: "Time to get a clear explanation",
+                  desc: t.landing.problem.cards[3],
                 },
               ].map(({ countTo, suffix, display, desc }, i) => (
                 <div
@@ -689,17 +685,17 @@ export default function LandingPage({
       >
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16" data-reveal>
-            <SectionLabel>Simple Process</SectionLabel>
+            <SectionLabel>{t.landing.howItWorks.label}</SectionLabel>
             <h2
               className="font-bold mb-4 text-text-primary"
               style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)" }}
             >
-              From photo to understanding
+              {t.landing.howItWorks.heading1}
               <br />
-              in 3 steps
+              {t.landing.howItWorks.heading2}
             </h2>
             <p className="text-text-secondary">
-              Works for everyone. No medical knowledge required — completely free.
+              {t.landing.howItWorks.subtitle}
             </p>
           </div>
 
@@ -712,7 +708,7 @@ export default function LandingPage({
               }}
             />
 
-            {STEPS.map((step, i) => (
+            {t.landing.howItWorks.steps.map((step, i) => (
               <div
                 key={step.n}
                 data-reveal
@@ -738,16 +734,15 @@ export default function LandingPage({
         className="py-16 overflow-hidden bg-background border-b border-border"
       >
         <div className="text-center mb-10 px-6" data-reveal>
-          <SectionLabel>11 Languages</SectionLabel>
+          <SectionLabel>{t.landing.languagesSection.label}</SectionLabel>
           <h2
             className="font-bold text-text-primary"
             style={{ fontSize: "clamp(1.5rem, 3.5vw, 2.4rem)" }}
           >
-            One app. Every Indian tongue.
+            {t.landing.languagesSection.heading}
           </h2>
           <p className="mt-2 text-sm text-text-secondary">
-            The same medicine, explained clearly — in whichever language your
-            family speaks.
+            {t.landing.languagesSection.subtitle}
           </p>
         </div>
 
@@ -803,17 +798,15 @@ export default function LandingPage({
       >
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12" data-reveal>
-            <SectionLabel>Free Features</SectionLabel>
+            <SectionLabel>{t.landing.featuresSection.label}</SectionLabel>
             <h2
               className="font-bold text-text-primary"
               style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)" }}
             >
-              Completely free for every Indian family
+              {t.landing.featuresSection.heading}
             </h2>
             <p className="mt-3 text-sm sm:text-base max-w-2xl mx-auto text-text-secondary">
-              Every AI medicine assistance tool on DawaiSathi is 100% free with
-              unlimited explanations — no subscriptions, no paywalls, and no
-              signup required to try.
+              {t.landing.featuresSection.subtitle}
             </p>
           </div>
 
@@ -823,28 +816,17 @@ export default function LandingPage({
           >
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                ₹0 · 100% Free Access
+                {t.landing.featuresSection.highlightBadge}
               </div>
               <h3 className="text-xl sm:text-2xl font-bold mb-2 text-text-primary">
-                All AI medicine tools &amp; pharmacist request workflow included
+                {t.landing.featuresSection.highlightTitle}
               </h3>
               <p className="text-sm max-w-2xl text-text-secondary">
-                Use unlimited medicine explanations, photo &amp; prescription
-                scanning, follow-up AI chat, and generic comparisons without
-                paying or creating an account. Sign in optionally to sync cloud
-                history or submit a free pharmacist request when pharmacists are
-                online.
+                {t.landing.featuresSection.highlightDesc}
               </p>
             </div>
             <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm shrink-0">
-              {[
-                "Unlimited medicine explanations",
-                "All 11 Indian languages",
-                "Prescription & strip photo OCR",
-                "AI follow-up medicine chat",
-                "No signup needed to try",
-                "Free pharmacist request flow",
-              ].map((item) => (
+              {t.landing.featuresSection.highlightItems.map((item) => (
                 <div
                   key={item}
                   className="flex items-center gap-2 text-text-primary"
@@ -857,7 +839,7 @@ export default function LandingPage({
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {FEATURES.map((f, i) => (
+            {t.landing.featuresSection.cards.map((f, i) => (
               <div
                 key={f.title}
                 data-reveal
@@ -869,7 +851,7 @@ export default function LandingPage({
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="font-bold text-base text-accent">{f.title}</h3>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                    Free
+                    {t.landing.featuresSection.freeBadge}
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-text-secondary">
@@ -888,22 +870,21 @@ export default function LandingPage({
             className="font-bold mb-4 text-text-primary"
             style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)" }}
           >
-            Ready to understand your medicine?
+            {t.landing.cta.heading}
           </h2>
           <p className="mb-10 text-base leading-relaxed max-w-lg mx-auto text-text-secondary">
-            Join Indian families who now understand their prescriptions clearly
-            — completely free, in their own language.
+            {t.landing.cta.subtitle}
           </p>
           <button
             type="button"
             onClick={() => onEnter({ language: selectedLang })}
             className="inline-flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-xl transition-all active:scale-95 bg-accent text-slate-900 shadow-lg hover:opacity-95"
           >
-            <span>Explain My Medicine</span>
+            <span>{t.landing.cta.button}</span>
             <span style={{ opacity: 0.6 }}>→</span>
           </button>
           <p className="mt-4 text-xs text-muted">
-            Free, unlimited explanations · No signup required · Works instantly
+            {t.landing.cta.disclaimer}
           </p>
         </div>
       </section>
@@ -913,46 +894,45 @@ export default function LandingPage({
         <div className="flex items-center gap-2.5">
           <span className="font-semibold text-sm text-text-primary">DawaiSathi</span>
           <span className="text-xs text-muted">
-            — Medicine Companion
+            {t.landing.footer.subtitle}
           </span>
         </div>
 
         <div className="text-xs text-center space-y-1.5 text-muted">
           <p>
-            For information only — not medical advice. Always consult your
-            doctor.
+            {t.landing.footer.disclaimer}
           </p>
           <p>
             <a href="/privacy" className="hover:opacity-80 transition-opacity">
-              Privacy
+              {t.landing.footer.privacy}
             </a>
             {" · "}
             <a href="/terms" className="hover:opacity-80 transition-opacity">
-              Terms
+              {t.landing.footer.terms}
             </a>
             {" · "}
             <a
               href="/disclaimer"
               className="hover:opacity-80 transition-opacity"
             >
-              Disclaimer
+              {t.landing.footer.disclaimerLink}
             </a>
             {" · "}
             <a href="/history" className="hover:opacity-80 transition-opacity">
-              History
+              {t.nav.history}
             </a>
             {" · "}
             <a
               href="/pharmacist"
               className="hover:opacity-80 transition-opacity"
             >
-              Pharmacist Portal
+              {t.nav.pharmacistPortal}
             </a>
           </p>
         </div>
 
         <p className="text-xs text-muted">
-          Made for India
+          {t.landing.footer.madeForIndia}
         </p>
       </footer>
 
@@ -1081,6 +1061,7 @@ export default function LandingPage({
           }}
           onSuccess={() => setShowAuth(false)}
           initialError={authError}
+          siteLanguage={siteLang}
         />
       )}
 

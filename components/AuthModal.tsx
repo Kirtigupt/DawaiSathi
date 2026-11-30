@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 import ThemeToggle from "@/components/ThemeToggle";
+import type { SiteLanguage } from "@/lib/ui-translations";
+import { UI_TRANSLATIONS } from "@/lib/ui-translations";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -15,19 +17,24 @@ interface AuthModalProps {
   badge?: string;
   showFeaturesList?: boolean;
   canDismiss?: boolean;
+  siteLanguage?: SiteLanguage;
 }
 
 export default function AuthModal({
   onClose,
   onOpenTour,
   initialError = "",
-  title = "Sign in to DawaiSathi",
-  subtitle = "Sync your medicine history & pharmacist chats",
+  title,
+  subtitle,
   badge,
   showFeaturesList = false,
   canDismiss = true,
+  siteLanguage = "english",
 }: AuthModalProps) {
   const { user } = useAuth();
+  const t = UI_TRANSLATIONS[siteLanguage || "english"].authModal;
+  const resolvedTitle = title ?? t.title;
+  const resolvedSubtitle = subtitle ?? t.subtitle;
   const supabaseReady = isSupabaseConfigured();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -127,10 +134,10 @@ export default function AuthModal({
               </span>
             )}
             <h2 className="text-text-primary font-bold text-lg leading-snug">
-              {title}
+              {resolvedTitle}
             </h2>
             <p className="text-text-secondary text-xs sm:text-sm mt-1 leading-relaxed">
-              {subtitle}
+              {resolvedSubtitle}
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -150,23 +157,23 @@ export default function AuthModal({
         {showFeaturesList && (
           <div className="bg-surface-2/60 border border-border/70 rounded-xl p-3 mb-4 space-y-1.5 text-xs text-text-secondary">
             <div className="flex items-center gap-2 text-text-primary font-medium">
-              <span className="text-accent">✨</span> Unlimited AI medicine explanations
+              <span className="text-accent">✨</span> {t.feature1}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-accent">📷</span> Prescription &amp; packaging photo scanner
+              <span className="text-accent">📷</span> {t.feature2}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-accent">📜</span> Synced search history on all devices
+              <span className="text-accent">📜</span> {t.feature3}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-accent">👨‍⚕️</span> Free verified pharmacist callbacks
+              <span className="text-accent">👨‍⚕️</span> {t.feature4}
             </div>
           </div>
         )}
 
         <div className="mb-4">
           <label className="block text-text-secondary text-xs font-medium mb-1.5">
-            Mobile number <span className="text-muted">(optional — for pharmacist callbacks)</span>
+            {t.mobileLabel} <span className="text-muted">{t.mobileOptional}</span>
           </label>
           <div className="flex items-center gap-2 bg-surface-2 border border-border rounded-xl px-3 py-2.5 focus-within:border-accent/50 transition-colors">
             <span className="text-text-secondary text-sm select-none">+91</span>
@@ -213,7 +220,7 @@ export default function AuthModal({
               fill="#EA4335"
             />
           </svg>
-          {loading ? "Redirecting to Google…" : "Continue with Google"}
+          {loading ? t.redirectingGoogle : t.continueGoogle}
         </button>
 
         {onOpenTour && (
@@ -222,7 +229,7 @@ export default function AuthModal({
             onClick={onOpenTour}
             className="w-full flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-accent hover:underline cursor-pointer mt-2 rounded-xl bg-accent/10 hover:bg-accent/15 border border-accent/25 transition-all"
           >
-            <span>💡</span> Take a quick 1-min interactive tour
+            <span>💡</span> {t.quickTourBtn}
           </button>
         )}
 
@@ -232,7 +239,7 @@ export default function AuthModal({
             onClick={onClose}
             className="w-full text-center py-2 text-xs text-text-secondary hover:text-text-primary transition-colors mt-1"
           >
-            Continue viewing current result
+            {t.continueViewing}
           </button>
         )}
 
@@ -251,16 +258,16 @@ export default function AuthModal({
         <div className="pt-3 border-t border-border/50 text-center space-y-1 mt-4">
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-secondary">
             <span className="text-emerald-400">🔒</span>
-            <span>Secured via Google OAuth 2.0</span>
+            <span>{t.securedVia}</span>
           </div>
           <p className="text-muted text-[11px]">
-            By continuing, you agree to our{" "}
+            {t.agreePrefix}{" "}
             <a href="/terms" className="underline hover:text-text-secondary">
-              Terms of Service
+              {t.terms}
             </a>{" "}
             &amp;{" "}
             <a href="/privacy" className="underline hover:text-text-secondary">
-              Privacy Policy
+              {t.privacy}
             </a>
           </p>
         </div>

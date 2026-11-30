@@ -364,7 +364,7 @@ function AppTool({
                 onClick={handleSearchAgain}
                 className="text-xs px-3 py-1.5 rounded-full border border-border/70 hover:border-accent/40 transition-all text-text-secondary hover:text-text-primary"
               >
-                New search
+                {t.app.newSearch}
               </button>
             )}
 
@@ -372,9 +372,9 @@ function AppTool({
               type="button"
               onClick={() => setShowTour(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 transition-all cursor-pointer shadow-sm"
-              title="Take quick interactive tour"
+              title={t.app.quickGuide}
             >
-              <span>✨</span> <span className="hidden xs:inline">Quick Guide</span>
+              <span>✨</span> <span className="hidden xs:inline">{t.app.quickGuide}</span>
             </button>
 
             <button
@@ -382,7 +382,7 @@ function AppTool({
               onClick={() => router.push("/history")}
               className="text-xs px-3 py-1.5 rounded-full border border-border/80 hover:border-border transition-all text-text-secondary hover:text-text-primary hidden sm:inline-flex"
             >
-              History
+              {t.app.history}
             </button>
 
             {/* Bilingual Switcher */}
@@ -439,7 +439,7 @@ function AppTool({
                       </div>
                     )}
                     <span className="text-text-secondary text-xs hidden sm:block">
-                      {user.name?.split(" ")[0] || "Account"}
+                      {user.name?.split(" ")[0] || t.app.account}
                     </span>
                   </button>
                   {showUserMenu && (
@@ -466,7 +466,7 @@ function AppTool({
                         }}
                         className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
                       >
-                        My History
+                        {t.app.myHistory}
                       </button>
                       <button
                         type="button"
@@ -480,7 +480,7 @@ function AppTool({
                         }}
                         className="w-full text-left px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-2 transition-colors"
                       >
-                        Pharmacist Consultations
+                        {t.app.askPharmacist}
                       </button>
                       {user.role === "pharmacist" && (
                         <button
@@ -491,7 +491,7 @@ function AppTool({
                           }}
                           className="w-full text-left px-4 py-2 text-xs text-emerald-500 hover:bg-surface-2 transition-colors"
                         >
-                          Pharmacist Portal
+                          {t.app.pharmacistPortal}
                         </button>
                       )}
                       <button
@@ -502,7 +502,7 @@ function AppTool({
                         }}
                         className="w-full text-left px-4 py-2 text-xs text-danger/80 hover:text-danger hover:bg-surface-2 transition-colors"
                       >
-                        Logout
+                        {t.app.logout}
                       </button>
                     </div>
                   )}
@@ -513,7 +513,7 @@ function AppTool({
                   onClick={() => setShowAuth(true)}
                   className="text-xs font-medium px-3.5 py-1.5 rounded-full border border-accent/40 hover:border-accent text-accent bg-accent/10 transition-all"
                 >
-                  Sign in
+                  {t.nav.signIn}
                 </button>
               ))}
           </div>
@@ -546,10 +546,9 @@ function AppTool({
                   onClick={() => {
                     if (!user && tab.id === "prescription") {
                       setAuthModalConfig({
-                        title: "Sign in to Scan Prescriptions",
-                        subtitle:
-                          "Prescription photo scanning requires a free DawaiSathi account. Sign in to extract and understand all your medicines.",
-                        badge: "Account Required",
+                        title: t.app.prescriptionAuthTitle,
+                        subtitle: t.app.prescriptionAuthSubtitle,
+                        badge: t.app.prescriptionAuthBadge,
                         showFeaturesList: true,
                       });
                       setShowAuth(true);
@@ -589,6 +588,7 @@ function AppTool({
         {/* Jan Aushadhi directory tab */}
         {activeTab === "generics" && !showChat && (
           <JanaushadhiLookup
+            siteLanguage={siteLanguage}
             onExplainMedicine={(name) => {
               setActiveTab("explain");
               setMedicineName(name);
@@ -604,14 +604,14 @@ function AppTool({
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-3 border-b border-border">
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-text-primary">
-                    📍 Nearby Healthcare Places
+                    {t.app.nearbyTitle}
                   </h2>
                   <p className="text-xs text-text-secondary mt-0.5">
-                    Find Jan Aushadhi Kendras, pharmacies, clinics, and hospitals around you
+                    {t.app.nearbySubtitle}
                   </p>
                 </div>
                 <span className="text-[11px] font-medium px-2.5 py-1 rounded-full w-fit bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  Live Location Search
+                  {t.app.liveLocation}
                 </span>
               </div>
               <NearbyHelp />
@@ -645,7 +645,7 @@ function AppTool({
                       </p>
                     </div>
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-accent/15 text-accent border border-accent/30">
-                      Step 1 of 2
+                      {t.app.step1of2}
                     </span>
                   </div>
 
@@ -665,7 +665,7 @@ function AppTool({
                       onClick={() => setExplainStep("choose_method")}
                       className="w-full h-11 rounded-xl text-sm font-bold bg-accent text-slate-900 shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <span>Continue to Medicine Input →</span>
+                      <span>{t.app.continueToInput}</span>
                     </button>
                   </div>
                 </div>
@@ -679,7 +679,7 @@ function AppTool({
                       </h2>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs text-text-secondary">
-                          Language: <strong className="text-text-primary">{LANGUAGE_LABELS[language]}</strong>
+                          {t.app.languageLabel} <strong className="text-text-primary">{LANGUAGE_LABELS[language]}</strong>
                         </span>
                         <button
                           type="button"
@@ -691,7 +691,7 @@ function AppTool({
                       </div>
                     </div>
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-accent/15 text-accent border border-accent/30">
-                      Step 2 of 2
+                      {t.app.step2of2}
                     </span>
                   </div>
 
@@ -758,14 +758,14 @@ function AppTool({
                             onClick={() => setMedicineName("")}
                             className="text-xs text-muted hover:text-text-primary px-1.5 cursor-pointer"
                           >
-                            Clear
+                            {t.app.clear}
                           </button>
                         )}
                       </div>
 
                       {/* Popular suggestions */}
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] text-muted font-medium">Examples:</span>
+                        <span className="text-[11px] text-muted font-medium">{t.app.examplesLabel}</span>
                         {["Lenol ER", "Dolo 650", "Augmentin 625", "Pan-D", "Metformin 500"].map((med) => (
                           <button
                             key={med}
@@ -934,6 +934,7 @@ function AppTool({
           subtitle={authModalConfig.subtitle}
           badge={authModalConfig.badge}
           showFeaturesList={authModalConfig.showFeaturesList}
+          siteLanguage={siteLanguage}
         />
       )}
 
@@ -954,6 +955,7 @@ function AppTool({
       <WalkthroughModal
         isOpen={showTour}
         onClose={() => setShowTour(false)}
+        language={siteLanguage}
       />
     </div>
   );
@@ -1118,9 +1120,10 @@ function HomeContent() {
               ? "11 भारतीय भाषाओं में अपनी दवाइयों को आसान शब्दों में समझें"
               : "Understand your medicine in everyday words across 11 Indian languages"
           }
-          badge="Welcome"
+          badge={siteLanguage === "hindi" ? "स्वागत है" : "Welcome"}
           showFeaturesList={true}
           canDismiss={false}
+          siteLanguage={siteLanguage}
         />
       )}
 

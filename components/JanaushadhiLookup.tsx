@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import type { SiteLanguage } from "@/lib/ui-translations";
+import { UI_TRANSLATIONS } from "@/lib/ui-translations";
 
 interface JanaushadhiAlternative {
   drug_code: string;
@@ -43,9 +45,13 @@ const POPULAR_QUERIES = [
 
 export default function JanaushadhiLookup({
   onExplainMedicine,
+  siteLanguage = "english",
 }: {
   onExplainMedicine: (name: string) => void;
+  siteLanguage?: SiteLanguage;
 }) {
+  const t = UI_TRANSLATIONS[siteLanguage || "english"].janAushadhi;
+  const isHindi = siteLanguage === "hindi";
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GenericResult[]>([]);
   const [totalProducts, setTotalProducts] = useState(2439);
@@ -105,10 +111,12 @@ export default function JanaushadhiLookup({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-text-primary">
-              Jan Aushadhi Generic Price Finder
+              {t.title}
             </h2>
             <p className="text-xs text-text-secondary mt-0.5">
-              Search {totalProducts.toLocaleString("en-IN")} official PMBJP government generic medicines &amp; MRPs
+              {isHindi
+                ? `${totalProducts.toLocaleString("en-IN")} आधिकारिक पीएमबीजेपी सरकारी जेनेरिक दवाएं और सरकारी दरें`
+                : `Search ${totalProducts.toLocaleString("en-IN")} official PMBJP government generic medicines & MRPs`}
             </p>
           </div>
           <span
@@ -119,7 +127,7 @@ export default function JanaushadhiLookup({
               border: "1px solid rgba(74,222,128,0.22)",
             }}
           >
-            Official PMBJP Price List
+            {t.badge}
           </span>
         </div>
 
@@ -142,7 +150,7 @@ export default function JanaushadhiLookup({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search brand (e.g. Dolo, Augmentin), generic salt, active ingredient, or typo..."
+            placeholder={t.placeholder}
             className="flex-1 bg-transparent text-sm text-text-primary placeholder:text-muted/60 outline-none"
           />
           {query && (
@@ -151,7 +159,7 @@ export default function JanaushadhiLookup({
               onClick={() => setQuery("")}
               className="text-xs text-muted hover:text-text-primary px-1.5"
             >
-              Clear
+              {isHindi ? "साफ़ करें" : "Clear"}
             </button>
           )}
         </div>
@@ -169,7 +177,7 @@ export default function JanaushadhiLookup({
             <div className="flex items-center gap-2">
               <span className="text-sm">💡</span>
               <span>
-                Brand matched: <strong className="text-white">{matchedBrand}</strong> → Showing Jan Aushadhi generic equivalents for <strong className="text-emerald-300">{genericEquivalent}</strong>
+                {t.brandMatched} <strong className="text-white">{matchedBrand}</strong> → {t.showingEquivalent} <strong className="text-emerald-300">{genericEquivalent}</strong>
               </span>
             </div>
             {overallSavings && (
@@ -181,7 +189,9 @@ export default function JanaushadhiLookup({
                   border: "1px solid rgba(74,222,128,0.3)",
                 }}
               >
-                Save ~{overallSavings.savingsPercent}% (Save ₹{overallSavings.savingsAmount.toFixed(2)})
+                {isHindi
+                  ? `~${overallSavings.savingsPercent}% बचत (₹${overallSavings.savingsAmount.toFixed(2)} बचाएं)`
+                  : `Save ~${overallSavings.savingsPercent}% (Save ₹${overallSavings.savingsAmount.toFixed(2)})`}
               </span>
             )}
           </div>
@@ -268,10 +278,14 @@ export default function JanaushadhiLookup({
           </div>
           <div>
             <p className="text-text-primary font-medium text-sm">
-              No Jan Aushadhi generic medicines matched &ldquo;{query}&rdquo;
+              {isHindi
+                ? `"${query}" के लिए कोई जन औषधि जेनेरिक दवा नहीं मिली`
+                : <>No Jan Aushadhi generic medicines matched &ldquo;{query}&rdquo;</>}
             </p>
             <p className="text-muted text-xs mt-1 max-w-md mx-auto">
-              Try searching by generic salt, active ingredient, or popular brand name (e.g. Dolo, Paracetamol, Metformin, Pantoprazole, Augmentin).
+              {isHindi
+                ? "जेनेरिक सॉल्ट, सक्रिय तत्व या लोकप्रिय ब्रांड नाम (जैसे Dolo, Paracetamol, Metformin, Pantoprazole, Augmentin) से खोजने का प्रयास करें।"
+                : "Try searching by generic salt, active ingredient, or popular brand name (e.g. Dolo, Paracetamol, Metformin, Pantoprazole, Augmentin)."}
             </p>
           </div>
           {didYouMean && (
@@ -423,7 +437,7 @@ export default function JanaushadhiLookup({
 
                 <div className="flex items-center justify-between pt-2.5 border-t border-border mt-1">
                   <span className="text-[11px] text-muted">
-                    PMBJP Generic Medicine
+                    {t.pmbjpGeneric}
                   </span>
                   <button
                     type="button"
@@ -435,7 +449,7 @@ export default function JanaushadhiLookup({
                       border: "1px solid var(--accent)",
                     }}
                   >
-                    Explain this →
+                    {t.explainThis}
                   </button>
                 </div>
               </div>
