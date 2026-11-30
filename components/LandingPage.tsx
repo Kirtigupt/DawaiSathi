@@ -482,8 +482,11 @@ export default function LandingPage({
           className="relative flex flex-col items-center px-6 pb-16 text-center"
           style={{ zIndex: 2 }}
         >
-          {/* Spacer for hero capsule artwork / consistent vertical spacing */}
-          <div className="mb-2 -mt-4 pointer-events-none select-none" style={{ height: 120 }} />
+          {/* Spacer for hero capsule artwork in dark mode; balanced top spacing in light mode */}
+          <div
+            className="mb-2 -mt-4 pointer-events-none select-none"
+            style={{ height: isDark ? 120 : 24 }}
+          />
 
           <div
             className={
@@ -539,7 +542,7 @@ export default function LandingPage({
           </p>
 
           {/* Language pills */}
-          <div className="flex flex-wrap justify-center gap-2 mb-7 max-w-2xl">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8 max-w-4xl w-full">
             {LANG_OPTIONS.map((lang) => (
               <button
                 key={lang.key}
