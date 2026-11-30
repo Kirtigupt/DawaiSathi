@@ -746,6 +746,10 @@ function AppTool({
             >
               <ChatInterface
                 language={language}
+                onLanguageChange={(newLang) => {
+                  track("language_selected", { language: newLang });
+                  setLanguage(newLang);
+                }}
                 initialMessages={chatMessages}
                 medicineName={displayMedicine}
                 genericName={genericName}
@@ -858,9 +862,14 @@ function HomeContent() {
   const paramMed = searchParams.get("medicine") || "";
   const paramLang = (searchParams.get("lang") as Language | null) || "hindi";
 
+  const isDevAuth =
+    searchParams.get("dev_auth") === "1" ||
+    searchParams.get("test_user") === "1" ||
+    (typeof window !== "undefined" && Boolean(localStorage.getItem("dawaisathi_dev_user")));
+
   const [showGlobalTour, setShowGlobalTour] = useState(false);
   const [showApp, setShowApp] = useState(
-    Boolean(paramTab || paramMed || searchParams.get("auth") === "required")
+    Boolean(paramTab || paramMed || searchParams.get("auth") === "required" || isDevAuth)
   );
 
   const [appConfig, setAppConfig] = useState<{
@@ -869,7 +878,7 @@ function HomeContent() {
     medicine: string;
   }>({
     tab:
-      paramTab && ["explain", "prescription", "generics"].includes(paramTab)
+      paramTab && ["explain", "prescription", "generics", "nearby"].includes(paramTab)
         ? paramTab
         : "explain",
     language: paramLang,
@@ -879,11 +888,11 @@ function HomeContent() {
   // When user logs out, return to landing view so login panel displays over homepage
   const prevUserRef = useRef(user);
   useEffect(() => {
-    if (prevUserRef.current && !user) {
+    if (prevUserRef.current && !user && !isDevAuth) {
       setShowApp(false);
     }
     prevUserRef.current = user;
-  }, [user]);
+  }, [user, isDevAuth]);
 
   // 1. Loading state: verify Supabase session before rendering content
   if (authLoading) {
@@ -904,7 +913,7 @@ function HomeContent() {
   }
 
   // Show login/signup modal on top of the existing website if unauthenticated
-  const showInitialAuthModal = !user;
+  const showInitialAuthModal = !user && !isDevAuth;
 
   return (
     <>

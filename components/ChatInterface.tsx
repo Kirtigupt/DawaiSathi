@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import type { Language } from "@/types";
+import { LANGUAGE_LABELS, LANGUAGE_ENGLISH_NAMES } from "@/types";
+import { getChatTranslations } from "@/lib/chat-translations";
 import BuyMedicineLinks from "@/components/BuyMedicineLinks";
 import NearbyHelp from "@/components/NearbyHelp";
 import JanaushadhiMatch from "@/components/JanaushadhiMatch";
@@ -26,6 +28,7 @@ export interface JanaushadhiProductInfo {
 
 interface ChatInterfaceProps {
   language: Language;
+  onLanguageChange?: (language: Language) => void;
   initialMessages?: Message[];
   medicineName?: string;
   genericName?: string | null;
@@ -34,12 +37,14 @@ interface ChatInterfaceProps {
 }
 
 function renderContent(content: string) {
-  return content.split("\n").map((line, li) => {
-    const parts = line.split(/(\*\*[^*]+\*\*)/g);
+  const lines = content.split("\n");
+  return lines.map((line, li) => {
+    const parts = line.split(/(\*\*.*?\*\*)/g);
     return (
-      <p
+      <span
         key={li}
-        className={li > 0 && line.trim() ? "mt-2" : li > 0 ? "mt-0.5" : ""}
+        className="block"
+        style={{ minHeight: line === "" ? "0.75em" : undefined }}
       >
         {parts.map((part, pi) =>
           part.startsWith("**") && part.endsWith("**") ? (
@@ -47,20 +52,13 @@ function renderContent(content: string) {
               {part.slice(2, -2)}
             </strong>
           ) : (
-            <span key={pi}>{part}</span>
+            part
           )
         )}
-      </p>
+      </span>
     );
   });
 }
-
-const SUGGESTIONS = [
-  "What is this medicine used for?",
-  "Can I take this after food?",
-  "What are the common side effects?",
-  "Can I take it with other medicines?",
-];
 
 function AssistantAvatar() {
   return (
@@ -79,12 +77,26 @@ function AssistantAvatar() {
 
 export default function ChatInterface({
   language,
+  onLanguageChange,
   initialMessages = [],
   medicineName,
   genericName,
   onAskPharmacist,
   janaushadhiMatch,
 }: ChatInterfaceProps) {
+  const [currentLanguage, setCurrentLanguage] = useState<Language>(language);
+
+  useEffect(() => {
+    setCurrentLanguage(language);
+  }, [language]);
+
+  const handleLanguageSelect = (newLang: Language) => {
+    setCurrentLanguage(newLang);
+    onLanguageChange?.(newLang);
+  };
+
+  const t = getChatTranslations(currentLanguage);
+
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -141,7 +153,7 @@ export default function ChatInterface({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: updatedMessages,
-          language,
+          language: currentLanguage,
           medicineName,
         }),
       });
@@ -229,7 +241,7 @@ export default function ChatInterface({
     <div className="flex flex-col flex-1" style={{ minHeight: "480px" }}>
       {/* Medicine summary header bar */}
       {medicineName && !isEmpty && (
-        <div className="mt-4 mb-2 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-surface border border-border shadow-sm">
+        <div className="mt-4 mb-2 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-surface border border-border shadow-xs">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-bold text-text-primary">
@@ -249,23 +261,42 @@ export default function ChatInterface({
               )}
             </div>
             <p className="text-[11px] text-muted mt-0.5">
-              For information only — always follow your doctor&apos;s prescription
+              {t.disclaimer}
             </p>
           </div>
-          {janaushadhiMatch && (
-            <button
-              type="button"
-              onClick={() => setShowJanaushadhi((v) => !v)}
-              className="text-xs font-semibold px-3 py-1 rounded-full transition-all"
-              style={{
-                background: "rgba(74,222,128,0.12)",
-                color: "#4ade80",
-                border: "1px solid rgba(74,222,128,0.25)",
-              }}
-            >
-              Generic MRP ₹{janaushadhiMatch.mrp.toFixed(2)}
-            </button>
-          )}
+          <div className="flex items-center gap-2 flex-wrap">
+            {janaushadhiMatch && (
+              <button
+                type="button"
+                onClick={() => setShowJanaushadhi((v) => !v)}
+                className="text-xs px-2.5 py-1 rounded-full transition-all"
+                style={{
+                  background: "rgba(74,222,128,0.1)",
+                  border: "1px solid rgba(74,222,128,0.25)",
+                  color: "#4ade80",
+                }}
+              >
+                Jan Aushadhi ₹{janaushadhiMatch.mrp.toFixed(2)}
+              </button>
+            )}
+            <div className="flex items-center gap-1.5 bg-surface-2 border border-border rounded-xl px-2.5 py-1">
+              <span className="text-[11px] text-text-secondary hidden sm:inline">
+                {t.languageLabel}:
+              </span>
+              <select
+                value={currentLanguage}
+                onChange={(e) => handleLanguageSelect(e.target.value as Language)}
+                className="text-xs bg-transparent text-text-primary focus:outline-none cursor-pointer font-medium"
+                aria-label="Select conversation language"
+              >
+                {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
+                  <option key={code} value={code} className="bg-surface text-text-primary">
+                    {label} ({LANGUAGE_ENGLISH_NAMES[code as Language]})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
       )}
 
@@ -277,30 +308,50 @@ export default function ChatInterface({
             style={{ minHeight: "380px" }}
           >
             <div
-              className="w-12 h-12 rounded-full flex items-center justify-center font-bold mb-4"
+              className="w-10 h-10 rounded-full flex items-center justify-center font-bold mb-3 text-xs"
               style={{
-                background: "rgba(251,226,167,0.1)",
+                background: "rgba(251,226,167,0.12)",
                 color: "#fbe2a7",
                 border: "1px solid rgba(251,226,167,0.2)",
-                fontSize: "11px",
-                letterSpacing: "0.05em",
               }}
             >
               DS
             </div>
             <p className="font-medium mb-1 text-text-primary text-[15px]">
-              DawaiSathi Assistant
+              {t.assistantTitle}
             </p>
-            <p className="mb-7 text-muted text-sm">
-              Ask any follow-up question about your medicine
+            <p className="mb-4 text-muted text-sm">
+              {t.assistantSubtitle}
             </p>
+            <div className="mb-6 flex items-center justify-center gap-2">
+              <span className="text-xs text-text-secondary">
+                {t.languageLabel}:
+              </span>
+              <select
+                value={currentLanguage}
+                onChange={(e) => handleLanguageSelect(e.target.value as Language)}
+                className="text-xs bg-surface-2 border border-border rounded-xl px-3 py-1.5 text-text-primary focus:border-accent outline-none cursor-pointer font-medium shadow-sm"
+                aria-label="Select conversation language"
+              >
+                {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
+                  <option key={code} value={code} className="bg-surface text-text-primary">
+                    {label} ({LANGUAGE_ENGLISH_NAMES[code as Language]})
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="flex flex-wrap gap-2 justify-center max-w-lg">
-              {SUGGESTIONS.map((s) => (
+              {t.suggestions.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => sendMessage(s)}
-                  className="text-xs px-3.5 py-2 rounded-full transition-all border border-white/10 text-text-secondary bg-white/[0.03] hover:border-accent/40 hover:text-accent"
+                  className="text-xs px-3 py-1.5 rounded-full transition-all text-left"
+                  style={{
+                    background: "rgba(251,226,167,0.06)",
+                    border: "1px solid rgba(251,226,167,0.2)",
+                    color: "#fbe2a7",
+                  }}
                 >
                   {s}
                 </button>
@@ -349,7 +400,7 @@ export default function ChatInterface({
                           onClick={() => handleCopy(msg.content, i)}
                           className="text-[11px] px-2.5 py-1 rounded-lg transition-colors bg-surface-2 border border-border text-text-secondary hover:text-text-primary"
                         >
-                          {copiedIndex === i ? "✓ Copied" : "Copy"}
+                          {copiedIndex === i ? t.copied : t.copy}
                         </button>
                       </div>
                     )}
@@ -367,12 +418,12 @@ export default function ChatInterface({
             {/* Quick follow-up chips right after initial explanation */}
             {!hasFollowUps && !isStreaming && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {SUGGESTIONS.map((s) => (
+                {t.suggestions.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => sendMessage(s)}
-                    className="text-xs px-3 py-1.5 rounded-full transition-all border border-white/10 text-text-secondary bg-white/[0.03] hover:border-accent/40 hover:text-accent"
+                    className="text-xs px-3.5 py-1.5 rounded-full transition-all border border-white/10 text-text-secondary bg-white/[0.03] hover:border-accent/40 hover:text-accent"
                   >
                     {s}
                   </button>
@@ -414,12 +465,7 @@ export default function ChatInterface({
       {error && (
         <div className="flex justify-center pb-2 px-2">
           <div
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs"
-            style={{
-              background: "rgba(248,113,113,0.1)",
-              border: "1px solid rgba(248,113,113,0.25)",
-              color: "#f87171",
-            }}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-400"
           >
             <span>{error}</span>
             <button
@@ -444,7 +490,7 @@ export default function ChatInterface({
             }}
             className="text-xs text-muted/70 hover:text-text-secondary transition-colors"
           >
-            Reset follow-up chat
+            {t.resetChat}
           </button>
         </div>
       )}
@@ -479,7 +525,7 @@ export default function ChatInterface({
                 <circle cx="20" cy="21" r="1" />
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
               </svg>
-              Order online
+              {t.orderOnline}
             </button>
           )}
           {janaushadhiMatch && (
@@ -489,9 +535,9 @@ export default function ChatInterface({
               className="flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full transition-all"
               style={{
                 background: showJanaushadhi
-                  ? "rgba(74,222,128,0.16)"
-                  : "rgba(74,222,128,0.07)",
-                border: "1px solid rgba(74,222,128,0.25)",
+                  ? "rgba(74,222,128,0.2)"
+                  : "rgba(74,222,128,0.08)",
+                border: "1px solid rgba(74,222,128,0.3)",
                 color: "#4ade80",
               }}
             >
@@ -509,7 +555,7 @@ export default function ChatInterface({
                 <line x1="16" y1="8" x2="2" y2="22" />
                 <line x1="17.5" y1="15" x2="9" y2="15" />
               </svg>
-              {showJanaushadhi ? "Hide generic" : "Cheaper generic"}
+              {showJanaushadhi ? t.hideGeneric : t.cheaperGeneric}
             </button>
           )}
           <button
@@ -537,7 +583,7 @@ export default function ChatInterface({
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
-            Nearby
+            {t.nearby}
           </button>
           {onAskPharmacist && (
             <button
@@ -562,7 +608,7 @@ export default function ChatInterface({
               >
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
-              Ask a pharmacist (Free)
+              {t.askPharmacist}
             </button>
           )}
         </div>
@@ -591,7 +637,7 @@ export default function ChatInterface({
                   });
                 }, 250);
               }}
-              placeholder="Ask about dosage, food, side effects..."
+              placeholder={t.placeholder}
               disabled={isStreaming}
               rows={1}
               autoComplete="off"
@@ -602,9 +648,9 @@ export default function ChatInterface({
                 maxHeight: "120px",
               }}
               onInput={(e) => {
-                const t = e.target as HTMLTextAreaElement;
-                t.style.height = "auto";
-                t.style.height = Math.min(t.scrollHeight, 120) + "px";
+                const el = e.target as HTMLTextAreaElement;
+                el.style.height = "auto";
+                el.style.height = Math.min(el.scrollHeight, 120) + "px";
               }}
             />
             <button
@@ -642,7 +688,7 @@ export default function ChatInterface({
           </div>
         </form>
         <p className="text-center mt-1.5 text-[11px] text-muted/60 hidden sm:block">
-          Enter to send · Shift+Enter for new line
+          {t.sendHint}
         </p>
       </div>
     </div>

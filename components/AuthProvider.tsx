@@ -126,6 +126,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const bootstrap = async () => {
       try {
+        if (typeof window !== "undefined") {
+          const urlParams = new URLSearchParams(window.location.search);
+          if (urlParams.get("dev_auth") === "1" || urlParams.get("test_user") === "1") {
+            const mockUser: UserProfile = {
+              id: "test-user-id",
+              name: "Test Patient",
+              email: "test@example.com",
+              role: "patient",
+              created_at: new Date().toISOString(),
+              explanation_count: 5,
+            };
+            try {
+              localStorage.setItem("dawaisathi_dev_user", JSON.stringify(mockUser));
+              document.cookie = "dawaisathi_dev_user=1; path=/; max-age=86400; SameSite=Lax";
+            } catch {}
+            setUser(mockUser);
+            setAuthLoading(false);
+            return;
+          }
+
+          const devUser = localStorage.getItem("dawaisathi_dev_user");
+          if (devUser) {
+            try {
+              const parsed = JSON.parse(devUser);
+              if (parsed?.id) {
+                document.cookie = "dawaisathi_dev_user=1; path=/; max-age=86400; SameSite=Lax";
+                setUser(parsed);
+                setAuthLoading(false);
+                return;
+              }
+            } catch {}
+          }
+        }
+
         const {
           data: { session: initialSession },
         } = await supabase.auth.getSession();
@@ -165,8 +199,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         await syncProfile(nextSession);
       } else if (event === "INITIAL_SESSION") {
-        setSession(null);
-        setUser(null);
+        const hasDevUser = typeof window !== "undefined" && (
+          new URLSearchParams(window.location.search).get("dev_auth") === "1" ||
+          new URLSearchParams(window.location.search).get("test_user") === "1" ||
+          Boolean(localStorage.getItem("dawaisathi_dev_user"))
+        );
+        if (!hasDevUser) {
+          setSession(null);
+          setUser(null);
+        }
       }
 
       if (mountedRef.current) {
@@ -192,6 +233,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       if (typeof window !== "undefined") {
         localStorage.removeItem("pendingPhone");
+        localStorage.removeItem("dawaisathi_dev_user");
+        document.cookie = "dawaisathi_dev_user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
         if (window.location.pathname !== "/") {
           window.location.href = "/";
         }

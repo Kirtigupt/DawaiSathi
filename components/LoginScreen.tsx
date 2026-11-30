@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { getAuthCallbackUrl, isSupabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface LoginScreenProps {
   initialError?: string;
@@ -173,6 +174,7 @@ export default function LoginScreen({
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary bg-surface-2/80 px-3 py-1.5 rounded-full border border-border">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Free Access
@@ -350,7 +352,7 @@ export default function LoginScreen({
                 <div className="pt-2 border-t border-border/60 text-center space-y-2">
                   <div className="flex items-center justify-center gap-1.5 text-xs text-text-secondary">
                     <span className="text-emerald-400">🔒</span>
-                    <span>Private &amp; Secure Cloud Session</span>
+                    <span>Secured with Official Google OAuth 2.0</span>
                   </div>
                   <p className="text-[11px] text-muted leading-relaxed">
                     By signing in, you can safely track your medicine history, scan prescriptions, and get verified pharmacist support.

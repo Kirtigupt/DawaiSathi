@@ -263,12 +263,22 @@ export default function AuthModal({
           </p>
         )}
 
-        <p className="text-muted text-xs text-center mt-4">
-          By continuing, you agree to our{" "}
-          <a href="/terms" className="underline hover:text-text-secondary">
-            terms of service
-          </a>
-        </p>
+        <div className="pt-3 border-t border-border/50 text-center space-y-1 mt-4">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-secondary">
+            <span className="text-emerald-400">🔒</span>
+            <span>Secured via Google OAuth 2.0</span>
+          </div>
+          <p className="text-muted text-[11px]">
+            By continuing, you agree to our{" "}
+            <a href="/terms" className="underline hover:text-text-secondary">
+              Terms of Service
+            </a>{" "}
+            &amp;{" "}
+            <a href="/privacy" className="underline hover:text-text-secondary">
+              Privacy Policy
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );

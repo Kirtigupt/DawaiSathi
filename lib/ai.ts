@@ -24,13 +24,30 @@ const DEFAULT_GEMINI_MODELS = [
   "gemini-3-flash-preview",
 ];
 
+export const LANGUAGE_ALIASES: Record<string, Language> = {
+  hi: "hindi",
+  en: "english",
+  bn: "bengali",
+  gu: "gujarati",
+  kn: "kannada",
+  ml: "malayalam",
+  mr: "marathi",
+  or: "odia",
+  od: "odia",
+  pa: "punjabi",
+  ta: "tamil",
+  te: "telugu",
+};
+
 export function isValidLanguage(value: string): value is Language {
   return value in LANGUAGE_NAMES;
 }
 
 export function normalizeLanguage(value?: string): Language {
   const normalized = (value || "").trim().toLowerCase();
-  return isValidLanguage(normalized) ? normalized : "english";
+  if (isValidLanguage(normalized)) return normalized;
+  if (normalized in LANGUAGE_ALIASES) return LANGUAGE_ALIASES[normalized];
+  return "english";
 }
 
 export function buildExplainPrompt(medicineName: string): string {

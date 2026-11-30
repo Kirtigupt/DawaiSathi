@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextRequest, NextResponse } from "next/server";
 import {
   JANAUSHADHI_TOTAL_COUNT,
@@ -19,12 +21,16 @@ export async function GET(request: NextRequest) {
     query,
     matchedBrand: searchResponse.matchedBrand ?? null,
     genericEquivalent: searchResponse.genericEquivalent ?? null,
+    didYouMean: searchResponse.didYouMean ?? null,
+    estimatedSavings: searchResponse.estimatedSavings ?? null,
     suggestions: searchResponse.suggestions ?? [],
     results: searchResponse.results.map((m) => ({
       ...m.product,
       score: Number(m.score.toFixed(3)),
       matchedBrand: m.matchedBrand ?? null,
       genericEquivalent: m.genericEquivalent ?? null,
+      estimatedSavings: m.estimatedSavings ?? null,
+      alternatives: m.alternatives ?? [],
     })),
   });
 }

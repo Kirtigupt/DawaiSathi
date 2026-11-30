@@ -2529,7 +2529,7 @@
  {
   "sr_no": 362,
   "drug_code": "468",
-  "generic_name": "Bacillus Clausii Spores Suspension 2 Billion per 5ml Oxetacaine,",
+  "generic_name": "Bacillus Clausii Spores Suspension 2 Billion per 5ml",
   "unit_size": "5 ML",
   "mrp": 14.07
  },
@@ -2781,7 +2781,7 @@
  {
   "sr_no": 398,
   "drug_code": "511",
-  "generic_name": "Paracetamol Tablets IP 650 mg Aceclofenac 100mg,",
+  "generic_name": "Paracetamol Tablets IP 650 mg",
   "unit_size": "15's",
   "mrp": 14.07
  },
@@ -3138,7 +3138,7 @@
  {
   "sr_no": 449,
   "drug_code": "594",
-  "generic_name": "Dextrose Monohydrate IP Powder Thiamine 100mg,",
+  "generic_name": "Dextrose Monohydrate IP Powder",
   "unit_size": "75 gm",
   "mrp": 21.57
  },
@@ -5707,7 +5707,7 @@
  {
   "sr_no": 816,
   "drug_code": "1453",
-  "generic_name": "Levetiracetam Oral Solution IP 100mg Terbutaline 1.25mg,",
+  "generic_name": "Levetiracetam Oral Solution IP 100mg",
   "unit_size": "100 ml",
   "mrp": 79.69
  },
