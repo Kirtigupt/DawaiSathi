@@ -112,16 +112,25 @@ function AppTool({
   const [authError, setAuthError] = useState("");
 
   useEffect(() => {
-    if (searchParams.get("auth") === "required") setShowAuth(true);
+    if (searchParams.get("auth") === "required" && !user) setShowAuth(true);
     const errParam = searchParams.get("auth_error");
     if (errParam) {
-      setAuthError(errParam);
-      setShowAuth(true);
+      if (!user) {
+        setAuthError(errParam);
+        setShowAuth(true);
+      }
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete("auth_error");
       window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search);
     }
-  }, [searchParams]);
+  }, [searchParams, user]);
+
+  useEffect(() => {
+    if (user) {
+      setAuthError("");
+      setShowAuth(false);
+    }
+  }, [user]);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -953,7 +962,18 @@ function AppTool({
 function HomeContent() {
   const { session, user, authLoading } = useAuth();
   const searchParams = useSearchParams();
-  const authErrorParam = searchParams.get("auth_error") || "";
+  const authErrorParam = user ? "" : searchParams.get("auth_error") || "";
+
+  useEffect(() => {
+    if (user && typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("auth_error") || url.searchParams.has("auth")) {
+        url.searchParams.delete("auth_error");
+        url.searchParams.delete("auth");
+        window.history.replaceState({}, "", url.pathname + url.search);
+      }
+    }
+  }, [user]);
 
   const paramTab = searchParams.get("tab") as AppTab | null;
   const paramMed = searchParams.get("medicine") || "";

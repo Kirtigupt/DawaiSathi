@@ -199,8 +199,10 @@ export default function LandingPage({
     const params = new URLSearchParams(window.location.search);
     const errParam = params.get("auth_error");
     if (errParam) {
-      setAuthError(errParam);
-      setShowAuth(true);
+      if (!navUser) {
+        setAuthError(errParam);
+        setShowAuth(true);
+      }
       params.delete("auth_error");
       const qs = params.toString();
       window.history.replaceState(
@@ -209,7 +211,14 @@ export default function LandingPage({
         window.location.pathname + (qs ? `?${qs}` : "")
       );
     }
-  }, []);
+  }, [navUser]);
+
+  useEffect(() => {
+    if (navUser) {
+      setAuthError("");
+      setShowAuth(false);
+    }
+  }, [navUser]);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {

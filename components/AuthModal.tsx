@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { useAuth } from "@/components/AuthProvider";
 import ThemeToggle from "@/components/ThemeToggle";
 
 interface AuthModalProps {
@@ -26,6 +27,7 @@ export default function AuthModal({
   showFeaturesList = false,
   canDismiss = true,
 }: AuthModalProps) {
+  const { user } = useAuth();
   const supabaseReady = isSupabaseConfigured();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,8 +35,11 @@ export default function AuthModal({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setError(initialError);
-  }, [initialError]);
+    setError(user ? "" : initialError);
+    if (user) {
+      setLoading(false);
+    }
+  }, [initialError, user]);
 
   // Clear stuck loading state if browser restores page from bfcache or returns to tab
   useEffect(() => {
