@@ -212,8 +212,8 @@ export default function JanaushadhiLookup({
               onClick={() => setQuery(didYouMean)}
               className="text-[11px] font-bold px-3 py-1 rounded-lg shrink-0 transition-all hover:opacity-90"
               style={{
-                background: "#fbe2a7",
-                color: "#0d1c24",
+                background: "var(--accent)",
+                color: "var(--background)",
               }}
             >
               Search &ldquo;{didYouMean}&rdquo;
@@ -232,14 +232,14 @@ export default function JanaushadhiLookup({
               style={
                 query.toLowerCase() === med.toLowerCase()
                   ? {
-                      background: "rgba(251,226,167,0.14)",
-                      borderColor: "rgba(251,226,167,0.45)",
-                      color: "#fbe2a7",
+                      background: "var(--accent-glow)",
+                      borderColor: "var(--accent)",
+                      color: "var(--accent)",
                     }
                   : {
-                      background: "rgba(255,255,255,0.03)",
-                      borderColor: "rgba(255,255,255,0.08)",
-                      color: "#a8bec9",
+                      background: "var(--surface-2)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-secondary)",
                     }
               }
             >
@@ -263,7 +263,7 @@ export default function JanaushadhiLookup({
         <div className="text-center py-8 text-danger text-sm">{error}</div>
       ) : results.length === 0 ? (
         <div className="app-card text-center py-10 px-4 space-y-3">
-          <div className="w-10 h-10 mx-auto rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-lg">
+          <div className="w-10 h-10 mx-auto rounded-full flex items-center justify-center bg-surface-2 border border-border text-lg">
             🔍
           </div>
           <div>
@@ -281,9 +281,9 @@ export default function JanaushadhiLookup({
                 onClick={() => setQuery(didYouMean)}
                 className="text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-sm"
                 style={{
-                  background: "rgba(251,226,167,0.12)",
-                  color: "#fbe2a7",
-                  border: "1px solid rgba(251,226,167,0.3)",
+                  background: "var(--accent-glow)",
+                  color: "var(--accent)",
+                  border: "1px solid var(--accent)",
                 }}
               >
                 Did you mean: <strong>{didYouMean}</strong>?
@@ -321,8 +321,8 @@ export default function JanaushadhiLookup({
                 key={`${item.sr_no}-${item.drug_code}`}
                 className="rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all card-hover"
                 style={{
-                  background: "#12242e",
-                  border: "1px solid rgba(255,255,255,0.07)",
+                  background: "var(--surface)",
+                  border: "1px solid var(--border)",
                 }}
               >
                 <div>
@@ -350,9 +350,9 @@ export default function JanaushadhiLookup({
                       <span
                         className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
                         style={{
-                          background: "rgba(74,222,128,0.1)",
-                          color: "#4ade80",
-                          border: "1px solid rgba(74,222,128,0.22)",
+                          background: "rgba(74,222,128,0.12)",
+                          color: "#16a34a",
+                          border: "1px solid rgba(74,222,128,0.25)",
                         }}
                       >
                         <span>💰 Save {item.estimatedSavings.savingsPercent}% vs branded (~₹{item.estimatedSavings.typicalBrandedPrice.toFixed(0)})</span>
@@ -362,12 +362,11 @@ export default function JanaushadhiLookup({
 
                   {/* Available alternatives accordion */}
                   {hasAlts && (
-                    <div className="mt-3 pt-2.5 border-t border-white/5">
+                    <div className="mt-3 pt-2.5 border-t border-border">
                       <button
                         type="button"
                         onClick={() => toggleAlternatives(item.drug_code)}
-                        className="flex items-center justify-between w-full text-xs font-semibold hover:opacity-90 transition-opacity"
-                        style={{ color: "#4ade80" }}
+                        className="flex items-center justify-between w-full text-xs font-semibold hover:opacity-90 transition-opacity text-emerald-600 dark:text-emerald-400"
                       >
                         <span className="flex items-center gap-1.5">
                           <span>{isExpanded ? "▲" : "▼"}</span>
@@ -385,8 +384,8 @@ export default function JanaushadhiLookup({
                               key={alt.drug_code}
                               className="flex items-center justify-between gap-2 p-2 rounded-xl text-xs"
                               style={{
-                                background: "rgba(0,0,0,0.2)",
-                                border: "1px solid rgba(255,255,255,0.05)",
+                                background: "var(--surface-2)",
+                                border: "1px solid var(--border)",
                               }}
                             >
                               <div className="min-w-0 flex-1">
@@ -398,7 +397,7 @@ export default function JanaushadhiLookup({
                                 </p>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
-                                <span className="font-bold text-emerald-400">
+                                <span className="font-bold text-emerald-600 dark:text-emerald-400">
                                   ₹{alt.mrp.toFixed(2)}
                                 </span>
                                 <button
@@ -406,9 +405,9 @@ export default function JanaushadhiLookup({
                                   onClick={() => onExplainMedicine(alt.generic_name)}
                                   className="text-[10px] font-semibold px-2 py-1 rounded-md transition-colors"
                                   style={{
-                                    background: "rgba(251,226,167,0.1)",
-                                    color: "#fbe2a7",
-                                    border: "1px solid rgba(251,226,167,0.2)",
+                                    background: "var(--accent-glow)",
+                                    color: "var(--accent)",
+                                    border: "1px solid var(--accent)",
                                   }}
                                 >
                                   Explain
@@ -422,7 +421,7 @@ export default function JanaushadhiLookup({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-2.5 border-t border-white/5 mt-1">
+                <div className="flex items-center justify-between pt-2.5 border-t border-border mt-1">
                   <span className="text-[11px] text-muted">
                     PMBJP Generic Medicine
                   </span>
@@ -431,9 +430,9 @@ export default function JanaushadhiLookup({
                     onClick={() => onExplainMedicine(item.generic_name)}
                     className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all hover:opacity-90"
                     style={{
-                      background: "rgba(251,226,167,0.12)",
-                      color: "#fbe2a7",
-                      border: "1px solid rgba(251,226,167,0.25)",
+                      background: "var(--accent-glow)",
+                      color: "var(--accent)",
+                      border: "1px solid var(--accent)",
                     }}
                   >
                     Explain this →

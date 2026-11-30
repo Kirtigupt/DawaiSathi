@@ -106,9 +106,9 @@ export const UI_TRANSLATIONS: Record<SiteLanguage, UiContent> = {
     hero: {
       badge: "Free · Verified Medical AI · 11 Indian Languages",
       heading1: "Understand Your Medicine",
-      heading2: "In Your Everyday Language",
+      heading2: "In Your Language",
       subheading:
-        "No medical jargon. No English required. Snap a photo of your tablet strip or prescription to get clear dosages, food guidelines, side effects, and cheap Jan Aushadhi generic alternatives.",
+        "No medical jargon. No English required. Just clear, simple explanations.",
       getStarted: "Get Started →",
     },
     getStartedModal: {

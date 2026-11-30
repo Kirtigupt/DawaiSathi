@@ -148,10 +148,7 @@ const FEATURES = [
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <p
-      className="text-xs font-semibold tracking-widest uppercase mb-3"
-      style={{ color: "#fbe2a7" }}
-    >
+    <p className="text-xs font-semibold tracking-widest uppercase mb-3 text-accent">
       {children}
     </p>
   );
@@ -431,12 +428,7 @@ export default function LandingPage({
             <button
               type="button"
               onClick={() => setShowAuth(true)}
-              className="text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition-all active:scale-95"
-              style={{
-                background: "rgba(251,226,167,0.1)",
-                color: "#fbe2a7",
-                border: "1px solid rgba(251,226,167,0.22)",
-              }}
+              className="text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition-all active:scale-95 bg-accent/10 text-accent border border-accent/25 hover:bg-accent/20"
             >
               {t.nav.signIn}
             </button>
@@ -447,29 +439,14 @@ export default function LandingPage({
       {/* HERO */}
       <section
         className="min-h-screen flex flex-col relative overflow-hidden"
-        style={{
-          backgroundImage:
-            "url('/background/dawaisathi_minimalist_background.png')",
-          backgroundSize: "cover",
-          backgroundPosition: `50% ${-parallaxY * 0.3}px`,
-        }}
+        style={{ background: "var(--background)" }}
       >
-        <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-          style={{
-            background:
-              "linear-gradient(to bottom, transparent 0%, var(--background) 82%)",
-            zIndex: 1,
-          }}
-        />
-
-        <div className="h-[28vh] sm:h-[34vh]" style={{ zIndex: 2 }} />
+        <div className="h-[14vh] sm:h-[18vh]" />
 
         <main
           className="relative flex flex-col items-center px-6 pb-16 text-center"
-          style={{ zIndex: 2 }}
         >
-          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-500/30 bg-emerald-500/10 backdrop-blur-sm shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-500/30 bg-emerald-500/10 shadow-sm">
             <span className="w-2 h-2 rounded-full animate-pulse bg-emerald-500" />
             <span className="text-xs font-semibold tracking-wider uppercase text-emerald-600 dark:text-emerald-400">
               {t.hero.badge}
@@ -482,7 +459,7 @@ export default function LandingPage({
           >
             {t.hero.heading1}
             <br />
-            <span className="bg-gradient-to-r from-amber-500 via-amber-600 to-emerald-600 dark:from-amber-300 dark:via-amber-400 dark:to-emerald-400 bg-clip-text text-transparent">
+            <span className="text-text-primary">
               {t.hero.heading2}
             </span>
           </h1>
@@ -547,10 +524,7 @@ export default function LandingPage({
                   display
                 )}
               </p>
-              <p
-                className="text-xs tracking-widest uppercase"
-                style={{ color: "#6b8a9a" }}
-              >
+              <p className="text-xs tracking-widest uppercase text-muted">
                 {label}
               </p>
             </div>
@@ -565,20 +539,17 @@ export default function LandingPage({
             <div data-reveal="left">
               <SectionLabel>The Problem</SectionLabel>
               <h2
-                className="font-bold leading-tight mb-5"
+                className="font-bold leading-tight mb-5 text-text-primary"
                 style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)" }}
               >
                 73 crore Indians can&apos;t read their prescription
               </h2>
-              <p
-                className="leading-relaxed mb-4"
-                style={{ color: "#a8bec9" }}
-              >
+              <p className="leading-relaxed mb-4 text-text-secondary">
                 Most medicine labels, prescriptions, and leaflets in India are
                 written in English — a language that the majority of patients
                 don&apos;t fully read or understand.
               </p>
-              <p className="leading-relaxed" style={{ color: "#a8bec9" }}>
+              <p className="leading-relaxed text-text-secondary">
                 This creates confusion, missed doses, and unnecessary spending.
                 DawaiSathi bridges that gap — instantly, in your own mother
                 tongue, with government generic alternatives.
@@ -614,18 +585,16 @@ export default function LandingPage({
               ].map(({ countTo, suffix, display, desc }, i) => (
                 <div
                   key={desc}
-                  className="rounded-2xl p-5 card-hover"
+                  className="rounded-2xl p-5 card-hover bg-surface border border-border"
                   style={{
                     background:
-                      i % 2 === 0
-                        ? "rgba(251,226,167,0.05)"
-                        : "rgba(243,227,234,0.04)",
-                    border: "1px solid rgba(255,255,255,0.07)",
+                      i % 2 === 0 ? "var(--accent-glow)" : "var(--blush-glow)",
                   }}
                 >
                   <p
-                    className="font-bold text-2xl mb-1"
-                    style={{ color: i % 2 === 0 ? "#fbe2a7" : "#f3e3ea" }}
+                    className={`font-bold text-2xl mb-1 ${
+                      i % 2 === 0 ? "text-accent" : "text-blush"
+                    }`}
                   >
                     {countTo !== null ? (
                       <CountUp value={countTo} suffix={suffix} />
@@ -633,10 +602,7 @@ export default function LandingPage({
                       display
                     )}
                   </p>
-                  <p
-                    className="text-xs leading-snug"
-                    style={{ color: "#6b8a9a" }}
-                  >
+                  <p className="text-xs leading-snug text-muted">
                     {desc}
                   </p>
                 </div>
@@ -649,21 +615,20 @@ export default function LandingPage({
       {/* HOW IT WORKS */}
       <section
         id="how-it-works"
-        className="py-24 px-6"
-        style={{ background: "#0e2030" }}
+        className="py-24 px-6 bg-surface-2/60 border-y border-border"
       >
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16" data-reveal>
             <SectionLabel>Simple Process</SectionLabel>
             <h2
-              className="font-bold mb-4"
+              className="font-bold mb-4 text-text-primary"
               style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)" }}
             >
               From photo to understanding
               <br />
               in 3 steps
             </h2>
-            <p style={{ color: "#a8bec9" }}>
+            <p className="text-text-secondary">
               Works for everyone. No medical knowledge required — completely free.
             </p>
           </div>
@@ -671,10 +636,8 @@ export default function LandingPage({
           <div className="grid sm:grid-cols-3 gap-6 relative">
             <div
               data-reveal="line"
-              className="hidden sm:block absolute top-10 left-[calc(16.67%+1.5rem)] right-[calc(16.67%+1.5rem)] h-px"
+              className="hidden sm:block absolute top-10 left-[calc(16.67%+1.5rem)] right-[calc(16.67%+1.5rem)] h-px bg-border"
               style={{
-                background:
-                  "linear-gradient(to right, rgba(251,226,167,0.2), rgba(251,226,167,0.5), rgba(251,226,167,0.2))",
                 transformOrigin: "left center",
               }}
             />
@@ -684,26 +647,13 @@ export default function LandingPage({
                 key={step.n}
                 data-reveal
                 data-delay={String(i + 1)}
-                className="rounded-2xl p-7 relative card-hover float-card"
-                style={{
-                  background: "#12242e",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                }}
+                className="rounded-2xl p-7 relative card-hover float-card bg-surface border border-border"
               >
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold mb-5"
-                  style={{
-                    background: "linear-gradient(135deg, #fbe2a7, #f0d090)",
-                    color: "#0d1c24",
-                  }}
-                >
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold mb-5 bg-accent text-slate-900">
                   {step.n}
                 </div>
-                <h3 className="font-bold text-lg mb-2">{step.title}</h3>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: "#a8bec9" }}
-                >
+                <h3 className="font-bold text-lg mb-2 text-text-primary">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-text-secondary">
                   {step.desc}
                 </p>
               </div>
@@ -715,22 +665,17 @@ export default function LandingPage({
       {/* LANGUAGE MARQUEE */}
       <section
         id="languages"
-        className="py-16 overflow-hidden"
-        style={{
-          background: "#0d1c24",
-          borderTop: "1px solid rgba(255,255,255,0.05)",
-          borderBottom: "1px solid rgba(255,255,255,0.05)",
-        }}
+        className="py-16 overflow-hidden bg-background border-b border-border"
       >
         <div className="text-center mb-10 px-6" data-reveal>
           <SectionLabel>11 Languages</SectionLabel>
           <h2
-            className="font-bold"
+            className="font-bold text-text-primary"
             style={{ fontSize: "clamp(1.5rem, 3.5vw, 2.4rem)" }}
           >
             One app. Every Indian tongue.
           </h2>
-          <p className="mt-2 text-sm" style={{ color: "#a8bec9" }}>
+          <p className="mt-2 text-sm text-text-secondary">
             The same medicine, explained clearly — in whichever language your
             family speaks.
           </p>
@@ -741,23 +686,16 @@ export default function LandingPage({
             {marqueeItems.map(({ lang, word }, i) => (
               <div
                 key={i}
-                className="flex-shrink-0 flex flex-col items-center px-5 py-3 rounded-xl mx-1.5"
+                className="flex-shrink-0 flex flex-col items-center px-5 py-3 rounded-xl mx-1.5 border border-border"
                 style={{
-                  background: "rgba(251,226,167,0.06)",
-                  border: "1px solid rgba(251,226,167,0.14)",
+                  background: "var(--accent-glow)",
                   minWidth: 110,
                 }}
               >
-                <span
-                  className="text-xl font-bold"
-                  style={{ color: "#fbe2a7" }}
-                >
+                <span className="text-xl font-bold text-accent">
                   {word}
                 </span>
-                <span
-                  className="text-xs mt-0.5"
-                  style={{ color: "#6b8a9a" }}
-                >
+                <span className="text-xs mt-0.5 text-muted">
                   {lang}
                 </span>
               </div>
@@ -770,23 +708,16 @@ export default function LandingPage({
             {[...marqueeItems].reverse().map(({ lang, word }, i) => (
               <div
                 key={i}
-                className="flex-shrink-0 flex flex-col items-center px-5 py-3 rounded-xl mx-1.5"
+                className="flex-shrink-0 flex flex-col items-center px-5 py-3 rounded-xl mx-1.5 border border-border"
                 style={{
-                  background: "rgba(243,227,234,0.05)",
-                  border: "1px solid rgba(243,227,234,0.1)",
+                  background: "var(--blush-glow)",
                   minWidth: 110,
                 }}
               >
-                <span
-                  className="text-xl font-bold"
-                  style={{ color: "#f3e3ea" }}
-                >
+                <span className="text-xl font-bold text-blush">
                   {word}
                 </span>
-                <span
-                  className="text-xs mt-0.5"
-                  style={{ color: "#6b8a9a" }}
-                >
+                <span className="text-xs mt-0.5 text-muted">
                   {lang}
                 </span>
               </div>
@@ -798,22 +729,18 @@ export default function LandingPage({
       {/* FREE FEATURES */}
       <section
         id="features"
-        className="py-24 px-6"
-        style={{ background: "#0e2030" }}
+        className="py-24 px-6 bg-surface-2/60 border-b border-border"
       >
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12" data-reveal>
             <SectionLabel>Free Features</SectionLabel>
             <h2
-              className="font-bold"
+              className="font-bold text-text-primary"
               style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)" }}
             >
               Completely free for every Indian family
             </h2>
-            <p
-              className="mt-3 text-sm sm:text-base max-w-2xl mx-auto"
-              style={{ color: "#a8bec9" }}
-            >
+            <p className="mt-3 text-sm sm:text-base max-w-2xl mx-auto text-text-secondary">
               Every AI medicine assistance tool on DawaiSathi is 100% free with
               unlimited explanations — no subscriptions, no paywalls, and no
               signup required to try.
@@ -822,21 +749,16 @@ export default function LandingPage({
 
           <div
             data-reveal
-            className="rounded-2xl p-6 sm:p-8 mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(251,226,167,0.08) 0%, rgba(18,36,46,0.95) 65%)",
-              border: "1px solid rgba(251,226,167,0.22)",
-            }}
+            className="rounded-2xl p-6 sm:p-8 mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 bg-surface border border-accent/30 shadow-sm"
           >
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                 ₹0 · 100% Free Access
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold mb-2">
+              <h3 className="text-xl sm:text-2xl font-bold mb-2 text-text-primary">
                 All AI medicine tools &amp; pharmacist request workflow included
               </h3>
-              <p className="text-sm max-w-2xl" style={{ color: "#a8bec9" }}>
+              <p className="text-sm max-w-2xl text-text-secondary">
                 Use unlimited medicine explanations, photo &amp; prescription
                 scanning, follow-up AI chat, and generic comparisons without
                 paying or creating an account. Sign in optionally to sync cloud
@@ -855,10 +777,9 @@ export default function LandingPage({
               ].map((item) => (
                 <div
                   key={item}
-                  className="flex items-center gap-2"
-                  style={{ color: "#f0f8ff" }}
+                  className="flex items-center gap-2 text-text-primary"
                 >
-                  <span style={{ color: "#4ade80" }}>✓</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">✓</span>
                   <span>{item}</span>
                 </div>
               ))}
@@ -873,22 +794,15 @@ export default function LandingPage({
                 data-delay={String(
                   Math.min((i % 3) + Math.floor(i / 3) + 1, 5)
                 )}
-                className="rounded-2xl p-6 card-hover"
-                style={{
-                  background: "#12242e",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                }}
+                className="rounded-2xl p-6 card-hover bg-surface border border-border"
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="font-bold text-base text-accent">{f.title}</h3>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/20">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                     Free
                   </span>
                 </div>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: "#a8bec9" }}
-                >
+                <p className="text-sm leading-relaxed text-text-secondary">
                   {f.desc}
                 </p>
               </div>
@@ -898,73 +812,42 @@ export default function LandingPage({
       </section>
 
       {/* FINAL CTA */}
-      <section
-        className="py-28 px-6 text-center relative overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(180deg, #0d1c24 0%, #12242e 50%, #0d1c24 100%)",
-        }}
-      >
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 40%, rgba(251,226,167,0.08) 0%, transparent 60%)",
-          }}
-        />
+      <section className="py-28 px-6 text-center relative overflow-hidden bg-background">
         <div className="relative z-10 max-w-2xl mx-auto" data-reveal="scale">
           <h2
-            className="font-bold mb-4"
-            style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)", color: "#f0f8ff" }}
+            className="font-bold mb-4 text-text-primary"
+            style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)" }}
           >
             Ready to understand your medicine?
           </h2>
-          <p
-            className="mb-10 text-base leading-relaxed max-w-lg mx-auto"
-            style={{ color: "#a8bec9" }}
-          >
+          <p className="mb-10 text-base leading-relaxed max-w-lg mx-auto text-text-secondary">
             Join Indian families who now understand their prescriptions clearly
             — completely free, in their own language.
           </p>
           <button
             type="button"
             onClick={() => onEnter({ language: selectedLang })}
-            className="inline-flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-xl transition-all active:scale-95"
-            style={{
-              background: "linear-gradient(135deg, #fbe2a7 0%, #f0d090 100%)",
-              color: "#0d1c24",
-              boxShadow:
-                "0 0 60px rgba(251,226,167,0.35), 0 8px 32px rgba(0,0,0,0.4)",
-            }}
+            className="inline-flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-xl transition-all active:scale-95 bg-accent text-slate-900 shadow-lg hover:opacity-95"
           >
             <span>Explain My Medicine</span>
             <span style={{ opacity: 0.6 }}>→</span>
           </button>
-          <p className="mt-4 text-xs" style={{ color: "#6b8a9a" }}>
+          <p className="mt-4 text-xs text-muted">
             Free, unlimited explanations · No signup required · Works instantly
           </p>
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer
-        className="px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4"
-        style={{
-          background: "#090f14",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
-        }}
-      >
+      <footer className="px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface-2 border-t border-border">
         <div className="flex items-center gap-2.5">
-          <span className="font-semibold text-sm">DawaiSathi</span>
-          <span className="text-xs" style={{ color: "#4a6a7a" }}>
+          <span className="font-semibold text-sm text-text-primary">DawaiSathi</span>
+          <span className="text-xs text-muted">
             — Medicine Companion
           </span>
         </div>
 
-        <div
-          className="text-xs text-center space-y-1.5"
-          style={{ color: "#4a6a7a" }}
-        >
+        <div className="text-xs text-center space-y-1.5 text-muted">
           <p>
             For information only — not medical advice. Always consult your
             doctor.
@@ -998,7 +881,7 @@ export default function LandingPage({
           </p>
         </div>
 
-        <p className="text-xs" style={{ color: "#4a6a7a" }}>
+        <p className="text-xs text-muted">
           Made for India
         </p>
       </footer>

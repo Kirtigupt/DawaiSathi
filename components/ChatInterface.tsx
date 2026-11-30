@@ -423,7 +423,7 @@ export default function ChatInterface({
                     key={s}
                     type="button"
                     onClick={() => sendMessage(s)}
-                    className="text-xs px-3.5 py-1.5 rounded-full transition-all border border-white/10 text-text-secondary bg-white/[0.03] hover:border-accent/40 hover:text-accent"
+                    className="text-xs px-3.5 py-1.5 rounded-full transition-all border border-border text-text-secondary bg-surface-2 hover:border-accent/40 hover:text-accent"
                   >
                     {s}
                   </button>
@@ -660,10 +660,10 @@ export default function ChatInterface({
               className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
               style={
                 input.trim() && !isStreaming
-                  ? { background: "#fbe2a7", color: "#0d1c24" }
+                  ? { background: "var(--accent)", color: "var(--background)" }
                   : {
-                      background: "rgba(255,255,255,0.06)",
-                      color: "rgba(255,255,255,0.3)",
+                      background: "var(--surface-2)",
+                      color: "var(--muted)",
                     }
               }
             >
