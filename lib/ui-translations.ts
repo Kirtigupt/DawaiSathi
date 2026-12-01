@@ -200,11 +200,11 @@ export const UI_TRANSLATIONS: Record<SiteLanguage, UiContent> = {
       logout: "Logout",
     },
     hero: {
-      badge: "FREE · VERIFIED MEDICAL AI · 11 INDIAN LANGUAGES",
+      badge: "AI-POWERED · FREE TO TRY",
       heading1: "Understand Your Medicine",
-      heading2: "In Your Everyday Language",
+      heading2: "In Your Language",
       subheading:
-        "No medical jargon. No English required. Just clear, simple explanations.",
+        "No medical jargon. Just clear, simple explanations for every Indian patient.",
       getStarted: "Get Started →",
     },
     getStartedModal: {
@@ -450,11 +450,11 @@ export const UI_TRANSLATIONS: Record<SiteLanguage, UiContent> = {
       logout: "लॉगआउट",
     },
     hero: {
-      badge: "निःशुल्क · प्रमाणित मेडिकल एआई · 11 भारतीय भाषाएं",
+      badge: "AI-आधारित · निःशुल्क",
       heading1: "अपनी दवाई समझें",
-      heading2: "अपनी रोज़मर्रा की भाषा में",
+      heading2: "अपनी भाषा में",
       subheading:
-        "कोई कठिन मेडिकल शब्द नहीं। टैबलेट या पर्चे की फोटो खींचें और खुराक, खाने का सही समय, दुष्प्रभाव तथा सस्ती जन औषधि दवाओं की जानकारी पाएं।",
+        "कोई कठिन मेडिकल शब्द नहीं। हर भारतीय मरीज़ के लिए सरल और स्पष्ट जानकारी।",
       getStarted: "शुरू करें →",
     },
     getStartedModal: {

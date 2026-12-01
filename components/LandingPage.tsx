@@ -492,12 +492,12 @@ export default function LandingPage({
             className={
               isDark
                 ? "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5"
-                : "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-emerald-300 bg-emerald-50 shadow-xs"
+                : "inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-5 border border-border bg-surface shadow-xs"
             }
             style={
               isDark
                 ? {
-                    border: "1px solid rgba(74,222,128,0.28)",
+                    border: "1px solid rgba(255,255,255,0.12)",
                     background: "rgba(13,28,36,0.65)",
                     backdropFilter: "blur(8px)",
                   }
@@ -505,25 +505,25 @@ export default function LandingPage({
             }
           >
             <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: isDark ? "#4ade80" : "#059669" }}
+              className="w-1.5 h-1.5 rounded-full"
+              style={{ background: isDark ? "#fbe2a7" : "#d97706" }}
             />
             <span
-              className={`text-xs font-semibold tracking-widest uppercase ${
-                isDark ? "" : "text-emerald-800"
+              className={`text-xs font-medium tracking-widest uppercase ${
+                isDark ? "" : "text-text-secondary"
               }`}
-              style={isDark ? { color: "#4ade80" } : undefined}
+              style={isDark ? { color: "#a8bec9" } : undefined}
             >
               {t.hero.badge}
             </span>
           </div>
 
           <h1
-            className={`font-extrabold leading-tight mb-4 max-w-3xl ${
+            className={`font-bold leading-tight mb-4 max-w-3xl tracking-tight ${
               isDark ? "" : "text-text-primary"
             }`}
             style={{
-              fontSize: "clamp(2rem, 5vw, 3.4rem)",
+              fontSize: "clamp(2rem, 5vw, 3.5rem)",
               ...(isDark ? { color: "#f0f8ff" } : {}),
             }}
           >
@@ -541,40 +541,31 @@ export default function LandingPage({
             {t.hero.subheading}
           </p>
 
-          {/* Language pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-5xl w-full">
+          {/* Supported 11 languages (informational non-clickable pills) */}
+          <div
+            aria-label="Supported languages"
+            className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-5xl w-full"
+          >
             {LANG_OPTIONS.map((lang) => (
-              <button
+              <span
                 key={lang.key}
-                type="button"
-                onClick={() => setSelectedLang(lang.key)}
                 className={
                   isDark
-                    ? "text-xs font-medium px-3 py-1 min-w-[58px] text-center rounded-full transition-all whitespace-nowrap"
-                    : `text-xs font-medium px-3 py-1 min-w-[58px] text-center rounded-full transition-all whitespace-nowrap border ${
-                        selectedLang === lang.key
-                          ? "border-accent bg-accent text-white font-semibold shadow-sm"
-                          : "border-border bg-surface text-text-secondary hover:border-accent/50 hover:text-text-primary hover:bg-surface-2"
-                      }`
+                    ? "text-xs font-medium px-3 py-1 min-w-[58px] text-center rounded-full whitespace-nowrap select-none cursor-default"
+                    : "text-xs font-medium px-3 py-1 min-w-[58px] text-center rounded-full whitespace-nowrap select-none cursor-default border border-border bg-surface text-text-secondary"
                 }
                 style={
                   isDark
-                    ? selectedLang === lang.key
-                      ? {
-                          border: "1px solid rgba(251,226,167,0.6)",
-                          color: "#fbe2a7",
-                          background: "rgba(251,226,167,0.12)",
-                        }
-                      : {
-                          border: "1px solid rgba(255,255,255,0.12)",
-                          color: "#a8bec9",
-                          background: "rgba(13,28,36,0.4)",
-                        }
+                    ? {
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        color: "#a8bec9",
+                        background: "rgba(13,28,36,0.4)",
+                      }
                     : undefined
                 }
               >
                 {lang.label}
-              </button>
+              </span>
             ))}
           </div>
 
