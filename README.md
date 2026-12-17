@@ -1,6 +1,8 @@
-# DawaiSathi(दवाई साथी)
+# DawaiSathi (दवाई साथी)
 
 **Medicine explanation tool for Indian patients — in their own language, 100% free.**
+
+**Live Demo:** [https://dawai-sathi-t2vh.vercel.app](https://dawai-sathi-t2vh.vercel.app)
 
 ---
 
