@@ -1003,27 +1003,24 @@ function HomeContent() {
   };
 
   const [showGlobalTour, setShowGlobalTour] = useState(false);
-  const [hasCompletedInitialTour, setHasCompletedInitialTour] = useState(true);
+  const [tourReady, setTourReady] = useState(false);
 
   // Requirement 1: First-time visitor flow
-  // Show complete tour on first visit, then show Sign In modal.
+  // Show complete tour on first visit (unless returning with an auth_error), then show Sign In modal.
   useEffect(() => {
     if (typeof window !== "undefined") {
       const seen = Boolean(localStorage.getItem("dawaisathi_seen_tour"));
-      if (!seen && !user && !isDevAuth) {
+      if (!seen && !user && !isDevAuth && !authErrorParam) {
         setShowGlobalTour(true);
-        setHasCompletedInitialTour(false);
-      } else {
-        setHasCompletedInitialTour(true);
       }
+      setTourReady(true);
     }
-  }, [user, isDevAuth]);
+  }, [user, isDevAuth, authErrorParam]);
 
   const handleTourComplete = () => {
     if (typeof window !== "undefined") {
       localStorage.setItem("dawaisathi_seen_tour", "1");
     }
-    setHasCompletedInitialTour(true);
     setShowGlobalTour(false);
   };
 
@@ -1072,7 +1069,7 @@ function HomeContent() {
   }
 
   // Show login/signup modal on top of the website if unauthenticated and not currently on the initial tour
-  const showInitialAuthModal = !user && !isDevAuth && !showGlobalTour;
+  const showInitialAuthModal = tourReady && !user && !isDevAuth && !showGlobalTour;
 
   return (
     <>
